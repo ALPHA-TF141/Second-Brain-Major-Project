@@ -101,6 +101,12 @@ PersonalBrain-Bench corpus, evaluates vanilla / hybrid / graph / adaptive at
 k = 5 and writes `backend/benchmark_results.json`. Two consecutive executions
 produce identical metrics (latency excepted).
 
+All five benchmark runners (`run_bench.py`, `run_multi_user_bench.py`,
+`run_ablation.py`, `run_scaling.py`, `run_stats.py`) now run against an
+**isolated temporary SQLite database by default**, so they never read or reset
+your live `second_brain.db`. Point them at a specific database with
+`DATABASE_URL='sqlite:///./data/bench.db'` if you want a persistent one.
+
 ## Workspace map
 
 ```text

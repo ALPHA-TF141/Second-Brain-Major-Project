@@ -7,6 +7,10 @@
 # Each experiment writes a JSON artefact into backend/. export_paper_metrics.py
 # turns those artefacts into paper/generated/*.tex, which main.tex \inputs.
 # No number in the paper is typed by hand.
+#
+# Each experiment runs against an isolated temporary SQLite database by default
+# (see backend/scripts/_bench_env.py), so regenerating never disturbs the live
+# second_brain.db. Override with DATABASE_URL to reuse a specific database.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."          # repo root

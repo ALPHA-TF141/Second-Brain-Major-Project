@@ -231,13 +231,24 @@ def forgotten(db: Session = Depends(get_db), _user: User = Depends(get_current_u
 
 # ---------------------------------------------------------------7 BENCHMARK
 @router.post("/benchmark")
-def run_benchmark(payload: BenchmarkPayload, db: Session = Depends(get_db),
+def run_benchmark(payload: BenchmarkPayload,
                   _user: User = Depends(get_current_user)):
-    """Run PersonalBrain-Bench over all four modes and return the comparison."""
+    """Run PersonalBrain-Bench over all four modes (isolated temporary database).
+
+    Runs against a throwaway SQLite database so it never reads or resets the live
+    `second_brain.db`. The Research Observatory run button is the recommended
+    in-app path for the same evaluation.
+    """
+    from app.database.isolated_bench import isolated_benchmark_session
     from app.research.bench import benchmark_runner
 
     k = payload.k or 5
-    result = benchmark_runner.run_all(db, k=k)
+    engine, db = isolated_benchmark_session()
+    try:
+        result = benchmark_runner.run_all(db, k=k)
+    finally:
+        db.close()
+        engine.dispose()
 
     # the paper's headline table, ready to paste
     summary = {
@@ -257,13 +268,19 @@ def run_benchmark(payload: BenchmarkPayload, db: Session = Depends(get_db),
 
 
 @router.post("/benchmark/multi-user")
-def run_multi_user_benchmark(payload: BenchmarkPayload, db: Session = Depends(get_db),
+def run_multi_user_benchmark(payload: BenchmarkPayload,
                              _user: User = Depends(get_current_user)):
-    """Run PersonalBrain-Bench v2 across multiple personas with statistical significance."""
+    """Run PersonalBrain-Bench v2 across multiple personas (isolated temporary database)."""
+    from app.database.isolated_bench import isolated_benchmark_session
     from app.research.multi_user_bench import multi_user_benchmark
 
     k = payload.k or 5
-    return multi_user_benchmark.run_benchmark(db, k=k)
+    engine, db = isolated_benchmark_session()
+    try:
+        return multi_user_benchmark.run_benchmark(db, k=k)
+    finally:
+        db.close()
+        engine.dispose()
 
 
 @router.get("/runs")

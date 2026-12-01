@@ -29,6 +29,10 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_REPO = "onnx-community/distilbert-base-uncased-mnli-ONNX"
 DEFAULT_MODEL_FILE = "onnx/model_int8.onnx"
+# Pin the exact model revision so benchmark/paper reproducibility does not depend
+# on whatever the default branch happens to serve at run time. The Observatory
+# worker already warns when this is left unpinned.
+DEFAULT_REVISION = "19a5e67f41f9"
 
 
 class NeuralNLIClassifier:
@@ -37,9 +41,11 @@ class NeuralNLIClassifier:
     Lazy-loads weights on first call. Gracefully degrades to None if unavailable.
     """
 
-    def __init__(self, repo_id: str = DEFAULT_REPO, model_file: str = DEFAULT_MODEL_FILE):
+    def __init__(self, repo_id: str = DEFAULT_REPO, model_file: str = DEFAULT_MODEL_FILE,
+                 revision: str = DEFAULT_REVISION):
         self.repo_id = repo_id
         self.model_file = model_file
+        self.revision = revision
         self._session = None
         self._tokenizer = None
         self._initialized = False
@@ -56,8 +62,8 @@ class NeuralNLIClassifier:
             from tokenizers import Tokenizer
             import onnxruntime as ort
 
-            model_path = hf_hub_download(self.repo_id, self.model_file)
-            tok_path = hf_hub_download(self.repo_id, "tokenizer.json")
+            model_path = hf_hub_download(self.repo_id, self.model_file, revision=self.revision)
+            tok_path = hf_hub_download(self.repo_id, "tokenizer.json", revision=self.revision)
 
             self._tokenizer = Tokenizer.from_file(tok_path)
 

@@ -67,6 +67,11 @@ def write(path: Path, body: str) -> None:
 def tex_escape(text: str) -> str:
     for old, new in (("&", r"\&"), ("%", r"\%"), ("_", r"\_"), ("#", r"\#"), ("$", r"\$")):
         text = text.replace(old, new)
+    # The Unicode minus sign (U+2212) used in the leave-one-out configuration
+    # labels ("− graph", "− temporal", ...) is dropped by pdfLaTeX under the T1
+    # encoding, so the corresponding Table VIII rows lost their minus glyph.
+    # Render it as a math-mode minus so the character survives compilation.
+    text = text.replace("\u2212", "$-$")
     return text
 
 

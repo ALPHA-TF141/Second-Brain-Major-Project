@@ -1,14 +1,24 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import model_validator
 
 
 class Settings(BaseSettings):
     app_name: str = "Second Brain Backend"
     app_env: str = "development"
     database_url: str = "sqlite:///./data/second_brain.db"
-    jwt_secret_key: str = "change-this-dev-secret"
+    # Secret used to sign JWTs. Set JWT_SECRET_KEY in the environment for any
+    # non-local deployment. If left empty, a random ephemeral key is generated
+    # per process (tokens will not survive a restart and differ across workers),
+    # and a warning is emitted. The previous shipped default was the literal
+    # "change-this-dev-secret", which must never reach a deployed instance.
+    jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 120
-    cors_origins: str = "*"
+    # Allowed CORS origins (comma-separated). NEVER combine "*" with
+    # allow_credentials=True (browsers reject it and it exposes the API to any
+    # site). Set CORS_ORIGINS to your deployment's origin(s); it defaults to
+    # local development origins only.
+    cors_origins: str = "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173"
     demo_username: str = "Immanuel"
     demo_password: str = "secondbrain"
     openai_api_key: str = ""
@@ -81,6 +91,28 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self):
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    @model_validator(mode="after")
+    def _resolve_secret_and_warn(self) -> "Settings":
+        import secrets
+        import warnings
+
+        if not self.jwt_secret_key:
+            self.jwt_secret_key = secrets.token_urlsafe(32)
+            warnings.warn(
+                "JWT_SECRET_KEY is not set; generated an ephemeral random key for this "
+                "process. Set JWT_SECRET_KEY in production so issued tokens survive "
+                "restarts and are consistent across workers.",
+                stacklevel=2,
+            )
+        elif self.jwt_secret_key == "change-this-dev-secret":
+            warnings.warn(
+                "JWT_SECRET_KEY is the shipped development placeholder "
+                "'change-this-dev-secret'. Set a strong secret before exposing this "
+                "service.",
+                stacklevel=2,
+            )
+        return self
 
 
 settings = Settings()

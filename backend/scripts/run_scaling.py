@@ -28,6 +28,10 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 os.chdir(BACKEND_DIR)
 sys.path.insert(0, str(BACKEND_DIR))
 
+# Redirect to an isolated temporary database so the benchmark never touches the
+# live second_brain.db. Set DATABASE_URL to override.
+import _bench_env  # noqa: E402
+
 from app.database.init_db import init_database        # noqa: E402
 from app.database.session import SessionLocal         # noqa: E402
 from app.research.bench import benchmark_runner       # noqa: E402
