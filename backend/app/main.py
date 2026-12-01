@@ -1,9 +1,7 @@
 import asyncio
-import os
 import threading
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from app.audio_streaming.voice_stream import router as voice_stream_router
 from app.config import settings
@@ -46,11 +44,10 @@ app.include_router(websocket_router)
 app.include_router(chat_stream_router)
 app.include_router(voice_stream_router)
 
-# Mount Memory Vault for static inspection of cards and hero images
-if not os.path.exists("memory_vault"):
-    os.makedirs("memory_vault", exist_ok=True)
-app.mount("/vault", StaticFiles(directory="memory_vault"), name="vault")
-
+# NOTE: the Memory Vault used to be served unauthenticated at /vault via
+# StaticFiles. That exposed personal cards / wiki / screenshots to anyone who
+# could reach the API. Vault contents are now only reachable through the
+# authenticated application endpoints, never a public static mount.
 
 @app.on_event("startup")
 async def on_startup():

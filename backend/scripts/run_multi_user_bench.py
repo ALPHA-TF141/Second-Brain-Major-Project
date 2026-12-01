@@ -12,6 +12,10 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
+# Redirect to an isolated temporary database so the benchmark never touches the
+# live second_brain.db. Set DATABASE_URL to override.
+import _bench_env  # noqa: E402
+
 from app.database.init_db import init_database
 from app.database.session import SessionLocal
 from app.research.multi_user_bench import multi_user_benchmark

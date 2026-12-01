@@ -24,3 +24,15 @@ backend/data/integrations/
 paper/build_local.*
 
 paper/_*.tex
+
+# --- sensitive personal data: never commit, never sync -------------------
+# Memory vault cards/wiki/images and the live SQLite store contain personal
+# emails, OTP/recovery pages and screenshots. They were removed from Git
+# tracking (git rm --cached) but remain on disk locally. A full history scrub
+# via git filter-repo is a separate, deliberate follow-up.
+memory_vault/
+backend/memory_vault/
+data/
+*.db
+*.db-journal
+backend/test_results.json

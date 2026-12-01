@@ -348,8 +348,12 @@ class MultiUserBenchmarkRunner:
             db.commit()
             scope_ids = set(key_to_id.values())
 
-            # Temporal fact extraction and supersession
-            for it in items:
+            # Temporal facts must be recorded OLDEST-first so supersession closes
+            # the earlier statement with the later one's timestamp. Inserting in
+            # arbitrary (template) order can leave a fact whose valid_to precedes
+            # its valid_from. bench.py already sorts this way; match it here.
+            items_by_time = sorted(items, key=lambda it: now - timedelta(days=it["days_ago"]))
+            for it in items_by_time:
                 mid = key_to_id[it["key"]]
                 created_dt = now - timedelta(days=it["days_ago"])
                 facts = temporal_knowledge_graph.extract_facts(f"{it['title']}. {it['content']}")
@@ -367,7 +371,7 @@ class MultiUserBenchmarkRunner:
             graph_builder.build_all(
                 db,
                 [{"id": key_to_id[it["key"]], "title": it["title"], "content": it["content"],
-                  "created_at": now - timedelta(days=it["days_ago"])} for it in items],
+                  "created_at": now - timedelta(days=it["days_ago"])} for it in items_by_time],
                 commit=True,
             )
 

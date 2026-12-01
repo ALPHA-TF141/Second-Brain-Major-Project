@@ -84,11 +84,11 @@ Browser API calls are same-origin through Vite's `/api` and `/ws` proxies. Overr
 ## Scope and remaining research work
 
 - Core suite is rerunnable from this module. Persona, ablation, scaling, bootstrap and conflict-suite artifacts are inspectable/exportable but are not rerun by the core button.
-- The old `/api/research/benchmark` and `/benchmark/multi-user` routes and CLI runners still have legacy reset behaviour. Use the **Observatory run button**, not those old runners against personal data. Full migration is a follow-up.
+- The CLI benchmark runners (`run_bench.py`, `run_multi_user_bench.py`, `run_ablation.py`, `run_scaling.py`, `run_stats.py`) now default to an **isolated temporary SQLite database** and never touch the live `second_brain.db`, so they are safe to run locally. The legacy `/api/research/benchmark` and `/benchmark/multi-user` API routes now also run against an isolated database; they remain the in-app equivalent. For the fully audited research experience use the **Observatory run button**.
 - No code is tuned to force a match to the paper. Optional spaCy/ONNX paths must be installed/cached and independently verified before claiming a neural reproduction.
 - Original baseline/adaptive forgetting policies differ. The core result table is not an equal-deletion-policy retrieval comparison.
 - Local authenticated research profile, not hardened multi-tenant hosting. Existing global corpus scoping and demo authentication remain; do not expose it publicly or put sensitive data in the preview.
-- Existing tracked database/vault files were not copied, published in new artifacts, or removed from Git history by this change. A separate privacy cleanup remains necessary.
+- The privacy cleanup is in progress: `memory_vault/`, `backend/memory_vault/`, and the root `data/second_brain.db` have been removed from Git *tracking* (gitignored) so they are no longer committed, but they still exist in earlier history. A `git filter-repo` history scrub (which rewrites all commit hashes) is deferred and must be coordinated as a final step after this branch is merged.
 
 ## Validation
 
