@@ -7,6 +7,12 @@ per-query calculation ledgers, live memory-score arithmetic, an auto-updating re
 and an explorer for all recorded research artifacts. Application tools remain available.
 Screen capture no longer starts automatically on application boot.
 
+**See the whole process:** the **Process Monitor** page (`/monitor`) records every
+pipeline stage - screen frame, OCR, chunks, memory rows, embedding, mail, social,
+voice, retrieval, research components - and shows the data each one produced, a
+grouped per-cycle view, one-step and full-sweep runners, and read-only health
+probes with repair hints. See [docs/PROCESS_MONITOR.md](docs/PROCESS_MONITOR.md).
+
 **Start here:** [Research Observatory setup, calculation definitions, safety and limitations](docs/RESEARCH_OBSERVATORY.md).
 Use the lightweight `backend/requirements-research.txt` + `app.research_main:app` profile
 if your focus is experiments, not screen capture/mail/voice.
@@ -114,11 +120,12 @@ backend/app/research/     the seven components + PersonalBrain-Bench
 backend/app/retrieval/    hybrid dense + keyword retrieval
 backend/app/memory/       memory store, archive, error handling
 backend/app/capture/      screenshot service feeding the OCR worker
+backend/app/trace/        process trace ring, step executor, probes, SSE
 backend/app/ocr/          Tesseract / PaddleOCR pipelines
 backend/app/integrations/ IMAP mail, Google OAuth, wake word, token store
 backend/app/voice/        speech I/O orchestration
 src/pages/                dashboard, chat, mail, knowledge, memory lab,
-                          integrations, voice, settings
+                          process monitor, integrations, voice, settings
 electron/                 desktop shell (main + preload)
 docs/                     IEEE paper (Typst / PDF / DOCX) and diagrams
 ```

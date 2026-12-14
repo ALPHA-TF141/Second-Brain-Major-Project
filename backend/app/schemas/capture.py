@@ -19,6 +19,10 @@ class CaptureStatus(BaseModel):
     current_app: str = ""
     current_title: str = ""
     screenshot_count: int = 0
+    # Memories written by the OCR worker for this session. Kept on the status
+    # payload so the Process Monitor can show frames AND stored knowledge
+    # without a second round trip.
+    memory_count: int = 0
 
 
 class CaptureSessionOut(BaseModel):

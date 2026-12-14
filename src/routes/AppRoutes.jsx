@@ -7,6 +7,7 @@ import GmailWorkspace from '../pages/GmailWorkspace.jsx';
 import KnowledgeWorkspace from '../pages/KnowledgeWorkspace.jsx';
 import IntegrationsManager from '../pages/IntegrationsManager.jsx';
 import MemoryLab from '../pages/MemoryLab.jsx';
+import ProcessMonitor from '../pages/ProcessMonitor.jsx';
 import VoiceAssistant from '../pages/VoiceAssistant.jsx';
 import Settings from '../pages/Settings.jsx';
 
@@ -28,6 +29,10 @@ export default function AppRoutes() {
 
         {/* Memory store browser */}
         <Route path="/knowledge" element={<KnowledgeWorkspace />} />
+
+        {/* Transparency: every pipeline stage + the data it collects */}
+        <Route path="/monitor" element={<ProcessMonitor />} />
+        <Route path="/process" element={<ProcessMonitor />} />
 
         {/* Research layer demonstration: temporal PKG, conflicts,
             consolidation, forgetting, gaps and PersonalBrain-Bench */}

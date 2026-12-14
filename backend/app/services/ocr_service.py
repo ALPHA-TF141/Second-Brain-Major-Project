@@ -1,4 +1,5 @@
 import asyncio
+import time
 from collections import Counter
 from datetime import datetime
 
@@ -9,9 +10,11 @@ from app.database.session import SessionLocal
 from app.extraction.text_cleaner import TextCleaner
 from app.metadata.metadata_extractor import MetadataExtractor
 from app.models.capture import MemorySession, Screenshot
+from app.models.memory import Memory
 from app.models.ocr import DetectedTopic, ExtractedText, OCRMetadata, ProcessedSession, SemanticChunk
 from app.ocr.ocr_engine import OCREngine
 from app.preprocessing.image_preprocessor import ImagePreprocessor
+from app.trace.recorder import trace, trace_error
 from app.websocket.manager import manager
 
 
@@ -80,6 +83,8 @@ class OCRProcessor:
                 await self.process_screenshot_now(screenshot_id)
             except Exception as exc:
                 self.last_error = str(exc)
+                trace_error("screen", "ocr_text", exc, run_id="screen:sweep",
+                            source="ocr-worker", data={"screenshot_id": screenshot_id})
             finally:
                 self.queue.task_done()
                 await self._broadcast("ocr_status", self.status())
@@ -99,8 +104,9 @@ class OCRProcessor:
                 return {"status": "missing", "screenshot_id": screenshot_id}
 
             app_source = self._latest_app_source(db, screenshot.session_id)
+            ocr_started = time.perf_counter()
             prepared = self.preprocessor.prepare_for_ocr(screenshot.file_path)
-            result = self.engine.extract_text(prepared, language="eng+tam")
+            result = self.engine.extract_text(prepared, language="eng+tam", original_path=screenshot.file_path)
             clean_text = self.cleaner.clean(result["text"])
             quality = self.metadata.quality_score(clean_text)
 
@@ -117,6 +123,17 @@ class OCRProcessor:
             db.flush()
 
             chunks = self.chunker.chunk(clean_text)
+            trace(
+                "screen", "ocr_text", "ok" if clean_text.strip() else "skipped",
+                message=f"{result['engine']} extracted {len(clean_text)} clean chars from screenshot #{screenshot.id}",
+                run_id="screen:sweep", source="ocr-worker",
+                duration_ms=(time.perf_counter() - ocr_started) * 1000,
+                data={"screenshot_id": screenshot.id, "session_id": screenshot.session_id,
+                      "engine": result["engine"], "language": result["language"],
+                      "raw_chars": len(result["text"] or ""), "clean_chars": len(clean_text),
+                      "quality": quality},
+                value=clean_text[:600],
+            )
             for chunk in chunks:
                 db.add(
                     SemanticChunk(
@@ -153,7 +170,36 @@ class OCRProcessor:
             )
             self._refresh_processed_session(db, screenshot.session_id)
             db.commit()
+
+            memory_started = time.perf_counter()
             self._refresh_memory_archive(screenshot.session_id)
+            memory_ids = [
+                row.id for row in db.query(Memory.id).filter(Memory.screenshot_id == screenshot.id).all()
+            ]
+            if memory_ids:
+                from app.services.capture_service import capture_manager
+
+                if capture_manager.is_active or capture_manager.session_id == screenshot.session_id:
+                    capture_manager.memory_count += len(memory_ids)
+            trace(
+                "screen", "chunks", "ok" if chunks else "skipped",
+                message=f"{len(chunks)} chunk(s) from screenshot #{screenshot.id}",
+                run_id="screen:sweep", source="ocr-worker",
+                data={"screenshot_id": screenshot.id, "session_id": screenshot.session_id,
+                      "counts": len(chunks),
+                      "topics": sorted({chunk.get("topic_label", "General") for chunk in chunks})[:8],
+                      "preview": [{"topic": chunk.get("topic_label"),
+                                   "content": chunk["content"][:220]} for chunk in chunks[:6]]},
+            )
+            trace(
+                "screen", "memory", "ok" if memory_ids else "skipped",
+                message=(f"{len(memory_ids)} memory row(s) linked to screenshot #{screenshot.id}"
+                         if memory_ids else "Chunks matched existing memories (content hash duplicate)"),
+                run_id="screen:sweep", source="ocr-worker",
+                duration_ms=(time.perf_counter() - memory_started) * 1000,
+                data={"screenshot_id": screenshot.id, "session_id": screenshot.session_id,
+                      "counts": len(memory_ids), "memory_ids": memory_ids},
+            )
 
             return {"status": "completed", "screenshot_id": screenshot_id, "chunks": len(chunks)}
         except Exception as exc:

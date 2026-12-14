@@ -1,10 +1,12 @@
 import asyncio
+import time
 from datetime import datetime
 
 from app.database.session import SessionLocal
 from app.embeddings.embedding_model import embedding_model
 from app.models.memory import Memory
 from app.models.semantic import EmbeddingJob, VectorMemory
+from app.trace.recorder import trace, trace_error
 from app.vectorstore.chroma_store import chroma_store
 
 
@@ -53,8 +55,26 @@ class EmbeddingWorker:
                 self.last_error = str(exc)
             finally:
                 self.queue.task_done()
+                await self._broadcast_status()
+
+    async def _broadcast_status(self):
+        """Surface the vector-store state on the Process Monitor live stream.
+
+        Only when work is actually waiting. A per-item status line after every
+        job would duplicate the ok/blocked event the job itself recorded, and
+        an "idle" line that re-enters the dedupe window on every tick is noise.
+        """
+        if self.queue.qsize() == 0:
+            return
+        trace(
+            "screen", "embedding", "waiting",
+            message=f"{self.queue.qsize()} memory item(s) waiting for embedding",
+            run_id="screen:sweep", source="embedding-worker",
+            data={**self.status(), "counts": self.queue.qsize()},
+        )
 
     def _index_memory(self, memory_id: int):
+        started = time.perf_counter()
         db = SessionLocal()
         job = EmbeddingJob(memory_id=memory_id, status="running", started_at=datetime.utcnow())
         db.add(job)
@@ -95,6 +115,17 @@ class EmbeddingWorker:
             job.status = "completed"
             job.finished_at = datetime.utcnow()
             db.commit()
+            trace(
+                "screen", "embedding", "ok",
+                message=f"memory #{memory.id} embedded ({len(embedding)}d) into '{chroma_store.collection_name}'",
+                run_id="screen:sweep", source="embedding-worker",
+                duration_ms=(time.perf_counter() - started) * 1000,
+                data={"memory_id": memory.id, "dimensions": len(embedding),
+                      "model": embedding_model.model_name,
+                      "collection": chroma_store.collection_name,
+                      "vector_id": vector_id, "title": memory.title[:120]},
+                value=f"memory #{memory.id}",
+            )
         except Exception as exc:
             db.rollback()
             job.status = "failed"
@@ -102,6 +133,18 @@ class EmbeddingWorker:
             job.finished_at = datetime.utcnow()
             db.add(job)
             db.commit()
+            if "unavailable" in str(exc).lower():
+                trace(
+                    "screen", "embedding", "blocked",
+                    message=(f"Embedding unavailable: {exc}. "
+                             "Install requirements-semantic.txt; retrieval degrades to keyword search."),
+                    run_id="screen:sweep", source="embedding-worker",
+                    data={"memory_id": memory_id, "hint": "pip install -r requirements-semantic.txt"},
+                    error=str(exc),
+                )
+            else:
+                trace_error("screen", "embedding", exc, run_id="screen:sweep",
+                            source="embedding-worker", data={"memory_id": memory_id})
             raise
         finally:
             db.close()

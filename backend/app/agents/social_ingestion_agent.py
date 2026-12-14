@@ -18,6 +18,7 @@ from app.database.session import SessionLocal
 from app.models.capture import MemorySession
 from app.models.memory import Memory
 from app.models.user import User
+from app.trace.recorder import trace, trace_error
 from app.websocket.manager import manager
 
 
@@ -63,21 +64,43 @@ class NativeSocialScraperAgent:
 
         platform = self._detect_platform(url)
         print(f"[NativeScraper] Ingesting {platform} content from: {url}")
+        run_id = f"social:{platform}"
+        trace("social", "url_received", "running",
+              message=f"{platform} URL accepted for ingestion",
+              run_id=run_id, source="social-agent",
+              data={"url": url[:400], "platform": platform}, value=url[:400])
 
         raw_data = None
-        if platform == "youtube":
-            raw_data = await self._scrape_youtube_native(url)
-        elif platform == "twitter":
-            raw_data = await self._scrape_twitter_native(url)
-        elif platform == "instagram":
-            raw_data = await self._scrape_instagram_native(url)
-        else:
-            raw_data = await self._scrape_web_native(url)
+        fetch_started = __import__("time").perf_counter()
+        try:
+            if platform == "youtube":
+                raw_data = await self._scrape_youtube_native(url)
+            elif platform == "twitter":
+                raw_data = await self._scrape_twitter_native(url)
+            elif platform == "instagram":
+                raw_data = await self._scrape_instagram_native(url)
+            else:
+                raw_data = await self._scrape_web_native(url)
+        except Exception as exc:
+            trace_error("social", "fetch", exc, run_id=run_id, source="social-agent",
+                        data={"url": url[:400], "platform": platform})
+            raise
 
         title = raw_data.get("title", f"{platform.title()} Content")
         clean_text = raw_data.get("text", "")
         thumbnail_url = raw_data.get("thumbnail_url", "")
         author = raw_data.get("author", platform.title())
+        trace(
+            "social", "fetch", "ok" if clean_text else "skipped",
+            message=f"scraped '{title[:100]}' ({len(clean_text)} chars)",
+            run_id=run_id, source="social-agent",
+            duration_ms=(__import__("time").perf_counter() - fetch_started) * 1000,
+            data={"url": url[:400], "platform": platform, "title": title[:160],
+                  "author": author, "chars": len(clean_text),
+                  "thumbnail": bool(thumbnail_url),
+                  "content_preview": clean_text[:400]},
+            value=title[:200],
+        )
 
         if user_notes:
             clean_text = f"User Notes: {user_notes}\n\nContent:\n{clean_text}"
@@ -122,6 +145,15 @@ class NativeSocialScraperAgent:
             "data": {"id": memory_id, "title": title, "platform": platform, "url": url},
             "timestamp": datetime.utcnow().isoformat(),
         })
+        trace(
+            "social", "memory", "ok",
+            message=f"memory #{memory_id} written from {platform}",
+            run_id=run_id, source="social-agent",
+            data={"memory_id": memory_id, "platform": platform, "url": url[:400],
+                  "title": title[:160], "chars": len(clean_text),
+                  "content_preview": clean_text[:400]},
+            value=f"memory #{memory_id}",
+        )
 
         return {
             "status": "success",
