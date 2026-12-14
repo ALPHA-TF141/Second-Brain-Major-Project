@@ -6,10 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.audio_streaming.voice_stream import router as voice_stream_router
 from app.config import settings
 from app.database.init_db import init_database
-from app.routes import auth, capture, chat, connectors, google, health, mail, memory, ocr, research, semantic, sessions, settings as settings_routes, social, voice
+from app.routes import auth, capture, chat, connectors, google, health, mail, memory, ocr, process, research, semantic, sessions, settings as settings_routes, social, voice
 from app.routes.observatory import router as observatory_router
 from app.services.ocr_service import ocr_processor
 from app.streaming.chat_stream import router as chat_stream_router
+from app.trace.clock import clock
 from app.workers.embedding_worker import embedding_worker
 from app.websocket.live import router as websocket_router
 
@@ -25,6 +26,7 @@ app.add_middleware(
 )
 
 app.include_router(health.router, prefix="/api")
+app.include_router(process.router)
 app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
 app.include_router(sessions.router, prefix="/api/sessions", tags=["sessions"])
 app.include_router(settings_routes.router, prefix="/api/settings", tags=["settings"])
@@ -51,9 +53,13 @@ app.include_router(voice_stream_router)
 
 @app.on_event("startup")
 async def on_startup():
+    clock.mark("Backend process up")
     init_database()
+    clock.mark("Database initialised (schema + demo user)")
     ocr_processor.start_worker()
+    clock.mark("OCR worker listening on its queue")
     embedding_worker.start()
+    clock.mark("Embedding worker listening on its queue")
 
     # --- Automatic mail ingestion loop ---
     # Reads connected mailboxes on a timer and turns each new email into a

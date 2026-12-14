@@ -29,6 +29,7 @@ from sqlalchemy.orm import Session
 from app.auth.dependencies import get_current_user
 from app.database.session import get_db
 from app.models.user import User
+from app.trace.decorators import traced_research
 
 router = APIRouter(prefix="/api/research", tags=["research"])
 
@@ -92,6 +93,7 @@ def overview(db: Session = Depends(get_db), _user: User = Depends(get_current_us
 
 # ---------------------------------------------------------------------1 AMS
 @router.post("/score")
+@traced_research("scoring", "Adaptive Memory Scoring")
 def run_scoring(db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
     from app.research.scoring import adaptive_memory_scorer
 
@@ -144,6 +146,7 @@ def temporal(db: Session = Depends(get_db), _user: User = Depends(get_current_us
 
 
 @router.post("/temporal/ingest")
+@traced_research("temporal", "Temporal knowledge graph ingest")
 def temporal_ingest(payload: IngestTextPayload, db: Session = Depends(get_db),
                     _user: User = Depends(get_current_user)):
     from app.research.temporal import temporal_knowledge_graph
@@ -158,6 +161,7 @@ def temporal_ingest(payload: IngestTextPayload, db: Session = Depends(get_db),
 
 # ------------------------------------------------------------3 CONTRADICTION
 @router.post("/conflicts/detect")
+@traced_research("contradictions", "Contradiction detection")
 def detect_conflicts(db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
     from app.research.contradictions import contradiction_resolver
 
@@ -173,6 +177,7 @@ def list_conflicts(db: Session = Depends(get_db), _user: User = Depends(get_curr
 
 # -----------------------------------------------------------4 CONSOLIDATION
 @router.post("/consolidate")
+@traced_research("consolidation", "Memory consolidation")
 def consolidate(threshold: float = Query(default=0.90, ge=0.5, le=1.0),
                 dry_run: bool = Query(default=False),
                 db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
@@ -183,6 +188,7 @@ def consolidate(threshold: float = Query(default=0.90, ge=0.5, le=1.0),
 
 # -------------------------------------------------------------------5 GAPS
 @router.get("/gaps")
+@traced_research("gaps", "Knowledge-gap detection")
 def gaps(recompute: bool = Query(default=True), limit: int = Query(default=25, ge=1, le=100),
          db: Session = Depends(get_db), _user: User = Depends(get_current_user)):
     from app.research.gaps import knowledge_gap_detector
@@ -194,6 +200,7 @@ def gaps(recompute: bool = Query(default=True), limit: int = Query(default=25, g
 
 # --------------------------------------------------------------6 FORGETTING
 @router.post("/forget")
+@traced_research("forgetting", "Retrieval-enforced forgetting")
 def forget(payload: ForgetPayload, db: Session = Depends(get_db),
            _user: User = Depends(get_current_user)):
     from app.research.forgetting import forgetting_service
@@ -302,6 +309,7 @@ def runs(limit: int = Query(default=20, ge=1, le=100),
 
 # ------------------------------------------------------------------- ANSWER
 @router.post("/answer")
+@traced_research("answer", "Adaptive retrieval answer")
 def answer(payload: AnswerPayload, db: Session = Depends(get_db),
            _user: User = Depends(get_current_user)):
     """

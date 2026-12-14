@@ -8,10 +8,18 @@ import numpy as np
 
 
 class ScreenshotService:
+    # De-dupe state lives on the CLASS, not the instance.
+    #
+    # The capture loop, the OCR requeue path and the Process Monitor's step
+    # executor all construct this service independently. With a per-instance
+    # ``last_hash`` every new instance started at "" and the identical-frame
+    # skip never triggered across them - each caller happily re-stored the
+    # same screen and re-queued OCR for it.
+    last_hash = ""
+
     def __init__(self, storage_root: str = "data/screenshots"):
         self.storage_root = Path(storage_root)
         self.storage_root.mkdir(parents=True, exist_ok=True)
-        self.last_hash = ""
 
     def capture(self, session_id: int):
         session_dir = self.storage_root / str(session_id)
@@ -37,10 +45,10 @@ class ScreenshotService:
 
         image_bytes = encoded.tobytes()
         image_hash = sha1(image_bytes).hexdigest()
-        if image_hash == self.last_hash:
+        if image_hash == ScreenshotService.last_hash:
             return None
 
-        self.last_hash = image_hash
+        ScreenshotService.last_hash = image_hash
         filename = f"{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.jpg"
         file_path = session_dir / filename
         file_path.write_bytes(image_bytes)

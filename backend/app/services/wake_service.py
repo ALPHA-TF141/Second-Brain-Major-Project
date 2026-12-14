@@ -90,6 +90,20 @@ def on_wake_detected(payload: Dict[str, Any]) -> None:
     global _last_wake
     _last_wake = payload
 
+    # Wake detections are manual (Alt+J) or from the offline detector; both are
+    # worth a row in the Process Monitor, including the detector's confidence.
+    from app.trace.recorder import trace
+
+    trace(
+        "voice", "wake_detected", "ok",
+        message=f"Wake word detected via {payload.get('source', 'wake_word')}"
+                f" (score {payload.get('score', '?')})",
+        run_id="voice:session", source="wake-service",
+        data={"source": payload.get("source"), "score": payload.get("score"),
+              "model": getattr(settings, "wake_word_model", "")},
+        value=payload.get("source") or "wake_word",
+    )
+
 
 def start_wake_word() -> Dict[str, Any]:
     """Start the listener if enabled. Safe to call when unavailable."""

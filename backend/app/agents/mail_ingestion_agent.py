@@ -36,6 +36,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.integrations.imap_mail import GmailImapClient, ImapError
+from app.trace.recorder import trace, trace_error
 
 # Bulk-mail signals that are provider agnostic (unlike Gmail's category labels)
 BULK_PRECEDENCE = {"bulk", "list", "junk"}
@@ -805,6 +806,12 @@ class MailIngestionAgent:
 
         self.is_syncing = True
         results = []
+        import time as _time
+        _sync_started = _time.perf_counter()
+        trace("mail", "sync_started", "running", message="Mailbox sync sweep started",
+              run_id="mail:sweep", source="mail-agent",
+              data={"folders": settings.mail_sync_folders,
+                    "limit_per_folder": settings.mail_sync_limit})
         try:
             accounts = []
             try:
@@ -828,13 +835,28 @@ class MailIngestionAgent:
                     results.append({"account_id": account_id,
                                     "errors": [f"{type(exc).__name__}: {exc}"],
                                     "ingested": 0})
-            return {
+                    trace_error("mail", "sync_finished", exc, run_id="mail:sweep",
+                                source="mail-agent", data={"account_id": account_id})
+            totals = {
                 "accounts": len(accounts),
                 "ingested": sum(r.get("ingested", 0) for r in results),
                 "actions": sum(r.get("actions", 0) for r in results),
                 "skipped_bulk": sum(r.get("skipped_bulk", 0) for r in results),
                 "results": results,
             }
+            trace(
+                "mail", "sync_finished", "ok" if accounts else "skipped",
+                message=(f"{totals['ingested']} email(s) ingested across {len(accounts)} account(s)"
+                         if accounts else "No connected mail accounts to sync"),
+                run_id="mail:sweep", source="mail-agent",
+                duration_ms=(_time.perf_counter() - _sync_started) * 1000,
+                data={**totals, "per_account": [
+                    {"account_id": r.get("account_id", "?"), "ingested": r.get("ingested", 0),
+                     "actions": r.get("actions", 0), "errors": r.get("errors", [])[:3]}
+                    for r in results
+                ]},
+            )
+            return totals
         finally:
             self.is_syncing = False
 
