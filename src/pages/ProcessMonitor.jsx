@@ -226,6 +226,8 @@ export default function ProcessMonitor() {
   const [frame, setFrame] = useState(null);
   const [frameKey, setFrameKey] = useState(0);
   const [sweepResult, setSweepResult] = useState(null);
+  // Capture the real desktop by default. Off = always use the labelled synthetic test frame.
+  const [useRealScreen, setUseRealScreen] = useState(true);
   const [demoCount, setDemoCount] = useState(3);
   const [demoTopic, setDemoTopic] = useState('study notes');
   const [groupCycles, setGroupCycles] = useState(true);
@@ -361,7 +363,7 @@ export default function ProcessMonitor() {
   const stageRecord = latestStages[selected.stage];
 
   const runStep = async (stage) => {
-    const result = await run(`step:${stage}`, () => processApi.step(stage, frame, false));
+    const result = await run(`step:${stage}`, () => processApi.step(stage, frame, useRealScreen));
     if (result) {
       if (result.frame) {
         setFrame(result.frame);
@@ -375,7 +377,7 @@ export default function ProcessMonitor() {
   };
 
   const runSweep = async () => {
-    const result = await run('sweep', () => processApi.sweep(false));
+    const result = await run('sweep', () => processApi.sweep(useRealScreen));
     if (result) {
       setSweepResult(result);
       if (result.frame) {
@@ -620,6 +622,10 @@ export default function ProcessMonitor() {
                 {busy === 'sweep' ? <Loader2 size={13} className="pm-spin" /> : <Play size={13} />}
                 Run full sweep (all 5 stages)
               </button>
+              <label className="pm-muted" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <input type="checkbox" checked={useRealScreen} onChange={(event) => setUseRealScreen(event.target.checked)} />
+                Capture my real screen (falls back to a labelled test frame only when no display is available)
+              </label>
               <p className="pm-muted">
                 Runs capture → OCR → chunks → memory → embedding once, end to end, and reports
                 every stage. The embedding stage is reported honestly as blocked when the model
