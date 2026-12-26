@@ -1,0 +1,21 @@
+{
+  "description": "Unrelated notes added to every controlled case so that retrieval has something to get wrong.",
+  "episodes": [
+    ["2024-03-03", "user", "The library closes at 8 pm on weekdays."],
+    ["2024-04-11", "user", "Read an interesting article about black holes."],
+    ["2024-05-20", "user", "The bus was twenty minutes late today."],
+    ["2024-06-18", "user", "Our lab got two new monitors."],
+    ["2024-07-02", "user", "It rained heavily in the evening."],
+    ["2024-08-14", "user", "The canteen changed its menu."],
+    ["2024-09-23", "user", "Watched a documentary about ocean currents."],
+    ["2024-10-30", "user", "The seminar on distributed systems was useful."],
+    ["2024-11-12", "user", "Power cut for an hour this morning."],
+    ["2024-12-05", "user", "The new metro line opened near the station."],
+    ["2025-01-22", "user", "Someone left a water bottle in the reading room."],
+    ["2025-02-17", "user", "The professor shared notes on operating systems."],
+    ["2025-03-29", "user", "Traffic near the bridge was terrible."],
+    ["2025-04-24", "user", "The printer on the second floor is broken again."],
+    ["2025-05-30", "user", "A talk on renewable energy was announced."],
+    ["2025-06-27", "user", "The weather has been unusually humid."]
+  ]
+}

@@ -1,0 +1,897 @@
+{
+  "dev": {
+    "split": "dev",
+    "cases": 37,
+    "top_k": 5,
+    "distractors": 16,
+    "systems": {
+      "flat": {
+        "questions": 41,
+        "accuracy": 0.4878,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 0.0,
+          "correction": 0.0,
+          "corroboration": 0.0,
+          "delayed_update": 0.6667,
+          "event_time": 1.0,
+          "multi_value": 0.0,
+          "past_state": 0.4,
+          "recurring": 1.0,
+          "temporary": 1.0,
+          "tentative": 0.5,
+          "update": 0.0
+        },
+        "stale_answer_rate": 0.2647,
+        "conflict": {
+          "precision": null,
+          "recall": 0.0,
+          "predicted": 0,
+          "actual": 4
+        },
+        "abstention": {
+          "precision": 0.4286,
+          "recall": 1.0,
+          "predicted": 7,
+          "actual": 3
+        },
+        "evidence_recall": 0.7982,
+        "evidence_precision": 0.6897,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.2008,
+        "ingest_ms_per_episode": 0.1201,
+        "errors": [
+          {
+            "case": "update-home",
+            "question": "Where do I live?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Pune"
+            ]
+          },
+          {
+            "case": "update-employer",
+            "question": "Where do I work now?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Infosys"
+            ]
+          },
+          {
+            "case": "update-drink",
+            "question": "What do I prefer to drink?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "tea"
+            ]
+          },
+          {
+            "case": "update-editor-no-cue",
+            "question": "What is my favorite editor?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Vim"
+            ]
+          },
+          {
+            "case": "update-learning",
+            "question": "What am I learning right now?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Python"
+            ]
+          },
+          {
+            "case": "past-job-year",
+            "question": "What was my job in 2023?",
+            "expected": "answer",
+            "outcome": "abstain",
+            "values": []
+          },
+          {
+            "case": "past-used-to",
+            "question": "What sport did I use to play?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "badminton",
+              "cricket"
+            ]
+          },
+          {
+            "case": "past-record-time",
+            "question": "When did I join the gym?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "20 March 2025"
+            ]
+          },
+          {
+            "case": "delayed-marriage",
+            "question": "What is my relationship status?",
+            "expected": "answer",
+            "outcome": "abstain",
+            "values": []
+          },
+          {
+            "case": "correction-sister",
+            "question": "What is my sister's name?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Priya"
+            ]
+          },
+          {
+            "case": "correction-birthyear",
+            "question": "What year was I born?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "1999"
+            ]
+          },
+          {
+            "case": "correction-exam",
+            "question": "When is my exam?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "12 May"
+            ]
+          },
+          {
+            "case": "conflict-appointment",
+            "question": "What time is my dentist appointment?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "3 pm on Thursday"
+            ]
+          },
+          {
+            "case": "conflict-color",
+            "question": "What is my favorite color?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "blue"
+            ]
+          },
+          {
+            "case": "conflict-reports",
+            "question": "Where does Ana live?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "Chennai"
+            ]
+          },
+          {
+            "case": "conflict-birthday",
+            "question": "When is my birthday?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "3 March"
+            ]
+          },
+          {
+            "case": "hedged-allergy",
+            "question": "Am I allergic to anything?",
+            "expected": "tentative",
+            "outcome": "answer",
+            "values": [
+              "peanuts"
+            ]
+          },
+          {
+            "case": "multi-likes",
+            "question": "What do I like doing?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "hiking"
+            ]
+          },
+          {
+            "case": "multi-pets",
+            "question": "What pets do I have?",
+            "expected": "answer",
+            "outcome": "abstain",
+            "values": []
+          },
+          {
+            "case": "multi-retract",
+            "question": "What food do I like?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "mushrooms",
+              "paneer"
+            ]
+          },
+          {
+            "case": "corroborate-diet",
+            "question": "What is my diet?",
+            "expected": "answer",
+            "outcome": "abstain",
+            "values": []
+          }
+        ]
+      },
+      "temporal_graph": {
+        "questions": 41,
+        "accuracy": 0.8537,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 0.0,
+          "correction": 1.0,
+          "corroboration": 1.0,
+          "delayed_update": 1.0,
+          "event_time": 1.0,
+          "multi_value": 1.0,
+          "past_state": 1.0,
+          "recurring": 1.0,
+          "temporary": 1.0,
+          "tentative": 0.0,
+          "update": 1.0
+        },
+        "stale_answer_rate": 0.0263,
+        "conflict": {
+          "precision": null,
+          "recall": 0.0,
+          "predicted": 0,
+          "actual": 4
+        },
+        "abstention": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 3,
+          "actual": 3
+        },
+        "evidence_recall": 1.0,
+        "evidence_precision": 0.9737,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.1971,
+        "ingest_ms_per_episode": 0.1125,
+        "errors": [
+          {
+            "case": "conflict-appointment",
+            "question": "What time is my dentist appointment?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "5 pm on Thursday"
+            ]
+          },
+          {
+            "case": "conflict-color",
+            "question": "What is my favorite color?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "green"
+            ]
+          },
+          {
+            "case": "conflict-reports",
+            "question": "Where does Ana live?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "Mysuru"
+            ]
+          },
+          {
+            "case": "conflict-birthday",
+            "question": "When is my birthday?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "5 April"
+            ]
+          },
+          {
+            "case": "hedged-job",
+            "question": "Where do I work?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Accenture"
+            ]
+          },
+          {
+            "case": "hedged-allergy",
+            "question": "Am I allergic to anything?",
+            "expected": "tentative",
+            "outcome": "answer",
+            "values": [
+              "peanuts"
+            ]
+          }
+        ]
+      },
+      "consolidation_only": {
+        "questions": 41,
+        "accuracy": 0.9024,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 0.0,
+          "correction": 1.0,
+          "corroboration": 1.0,
+          "delayed_update": 1.0,
+          "event_time": 1.0,
+          "multi_value": 1.0,
+          "past_state": 1.0,
+          "recurring": 1.0,
+          "temporary": 1.0,
+          "tentative": 1.0,
+          "update": 1.0
+        },
+        "stale_answer_rate": 0.0,
+        "conflict": {
+          "precision": null,
+          "recall": 0.0,
+          "predicted": 0,
+          "actual": 4
+        },
+        "abstention": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 3,
+          "actual": 3
+        },
+        "evidence_recall": 1.0,
+        "evidence_precision": 0.9912,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.1808,
+        "ingest_ms_per_episode": 0.1112,
+        "errors": [
+          {
+            "case": "conflict-appointment",
+            "question": "What time is my dentist appointment?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "5 pm on Thursday"
+            ]
+          },
+          {
+            "case": "conflict-color",
+            "question": "What is my favorite color?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "green"
+            ]
+          },
+          {
+            "case": "conflict-reports",
+            "question": "Where does Ana live?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "Mysuru"
+            ]
+          },
+          {
+            "case": "conflict-birthday",
+            "question": "When is my birthday?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "5 April"
+            ]
+          }
+        ]
+      },
+      "conflict_only": {
+        "questions": 41,
+        "accuracy": 0.9268,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 1.0,
+          "correction": 1.0,
+          "corroboration": 1.0,
+          "delayed_update": 1.0,
+          "event_time": 1.0,
+          "multi_value": 1.0,
+          "past_state": 1.0,
+          "recurring": 1.0,
+          "temporary": 1.0,
+          "tentative": 0.0,
+          "update": 0.8
+        },
+        "stale_answer_rate": 0.0,
+        "conflict": {
+          "precision": 0.6667,
+          "recall": 1.0,
+          "predicted": 6,
+          "actual": 4
+        },
+        "abstention": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 3,
+          "actual": 3
+        },
+        "evidence_recall": 1.0,
+        "evidence_precision": 0.9737,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.1894,
+        "ingest_ms_per_episode": 0.1127,
+        "errors": [
+          {
+            "case": "update-editor-no-cue",
+            "question": "What is my favorite editor?",
+            "expected": "answer",
+            "outcome": "conflict",
+            "values": [
+              "Vim",
+              "VS Code"
+            ]
+          },
+          {
+            "case": "hedged-job",
+            "question": "Where do I work?",
+            "expected": "answer",
+            "outcome": "conflict",
+            "values": [
+              "Wipro",
+              "Accenture"
+            ]
+          },
+          {
+            "case": "hedged-allergy",
+            "question": "Am I allergic to anything?",
+            "expected": "tentative",
+            "outcome": "answer",
+            "values": [
+              "peanuts"
+            ]
+          }
+        ]
+      },
+      "full": {
+        "questions": 41,
+        "accuracy": 1.0,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 1.0,
+          "correction": 1.0,
+          "corroboration": 1.0,
+          "delayed_update": 1.0,
+          "event_time": 1.0,
+          "multi_value": 1.0,
+          "past_state": 1.0,
+          "recurring": 1.0,
+          "temporary": 1.0,
+          "tentative": 1.0,
+          "update": 1.0
+        },
+        "stale_answer_rate": 0.0,
+        "conflict": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 4,
+          "actual": 4
+        },
+        "abstention": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 3,
+          "actual": 3
+        },
+        "evidence_recall": 1.0,
+        "evidence_precision": 0.9912,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.1927,
+        "ingest_ms_per_episode": 0.1109,
+        "errors": []
+      }
+    }
+  },
+  "holdout": {
+    "split": "holdout",
+    "cases": 26,
+    "top_k": 5,
+    "distractors": 16,
+    "systems": {
+      "flat": {
+        "questions": 29,
+        "accuracy": 0.4483,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 0.0,
+          "correction": 0.0,
+          "delayed_update": 1.0,
+          "event_time": 0.0,
+          "multi_value": 0.5,
+          "past_state": 0.5,
+          "recurring": 0.0,
+          "temporary": 0.5,
+          "tentative": 0.0,
+          "update": 0.4
+        },
+        "stale_answer_rate": 0.3333,
+        "conflict": {
+          "precision": null,
+          "recall": 0.0,
+          "predicted": 0,
+          "actual": 2
+        },
+        "abstention": {
+          "precision": 0.6,
+          "recall": 0.75,
+          "predicted": 5,
+          "actual": 4
+        },
+        "evidence_recall": 0.8,
+        "evidence_precision": 0.65,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.0917,
+        "ingest_ms_per_episode": 0.1105,
+        "errors": [
+          {
+            "case": "h-update-based",
+            "question": "Where am I based?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Coimbatore"
+            ]
+          },
+          {
+            "case": "h-update-phone",
+            "question": "What phone do I use?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Pixel 7"
+            ]
+          },
+          {
+            "case": "h-update-language",
+            "question": "Which language do I code in now?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Java"
+            ]
+          },
+          {
+            "case": "h-past-diet",
+            "question": "What was my diet back in 2021?",
+            "expected": "answer",
+            "outcome": "abstain",
+            "values": []
+          },
+          {
+            "case": "h-past-car",
+            "question": "What do I drive?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "Maruti Swift"
+            ]
+          },
+          {
+            "case": "h-correction-wifi",
+            "question": "What is the wifi password?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "mango123"
+            ]
+          },
+          {
+            "case": "h-correction-roll",
+            "question": "What is my roll number?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "21CS045"
+            ]
+          },
+          {
+            "case": "h-temporary-sugar",
+            "question": "What am I avoiding right now?",
+            "expected": "abstain",
+            "outcome": "answer",
+            "values": [
+              "sugar"
+            ]
+          },
+          {
+            "case": "h-temporary-wfh",
+            "question": "Where am I working from?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "office"
+            ]
+          },
+          {
+            "case": "h-recurring-parents",
+            "question": "When do I usually call my parents?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "5 January 2025"
+            ]
+          },
+          {
+            "case": "h-conflict-deadline",
+            "question": "When is the project deadline?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "30 June"
+            ]
+          },
+          {
+            "case": "h-conflict-hometown",
+            "question": "Where is Ravi from?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "Salem"
+            ]
+          },
+          {
+            "case": "h-tentative-service",
+            "question": "When is my car service due?",
+            "expected": "tentative",
+            "outcome": "answer",
+            "values": [
+              "May"
+            ]
+          },
+          {
+            "case": "h-multi-hobbies",
+            "question": "What are my hobbies?",
+            "expected": "answer",
+            "outcome": "abstain",
+            "values": []
+          },
+          {
+            "case": "h-event-internship",
+            "question": "When did I finish my internship?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "10 July 2025"
+            ]
+          },
+          {
+            "case": "h-event-wedding",
+            "question": "When was my cousin's wedding?",
+            "expected": "answer",
+            "outcome": "answer",
+            "values": [
+              "21 April 2025"
+            ]
+          }
+        ]
+      },
+      "temporal_graph": {
+        "questions": 29,
+        "accuracy": 0.8966,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 0.0,
+          "correction": 1.0,
+          "delayed_update": 1.0,
+          "event_time": 1.0,
+          "multi_value": 1.0,
+          "past_state": 1.0,
+          "recurring": 1.0,
+          "temporary": 1.0,
+          "tentative": 0.0,
+          "update": 1.0
+        },
+        "stale_answer_rate": 0.0,
+        "conflict": {
+          "precision": null,
+          "recall": 0.0,
+          "predicted": 0,
+          "actual": 2
+        },
+        "abstention": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 4,
+          "actual": 4
+        },
+        "evidence_recall": 1.0,
+        "evidence_precision": 1.0,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.1648,
+        "ingest_ms_per_episode": 0.1062,
+        "errors": [
+          {
+            "case": "h-conflict-deadline",
+            "question": "When is the project deadline?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "15 July"
+            ]
+          },
+          {
+            "case": "h-conflict-hometown",
+            "question": "Where is Ravi from?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "Erode"
+            ]
+          },
+          {
+            "case": "h-tentative-service",
+            "question": "When is my car service due?",
+            "expected": "tentative",
+            "outcome": "answer",
+            "values": [
+              "May"
+            ]
+          }
+        ]
+      },
+      "consolidation_only": {
+        "questions": 29,
+        "accuracy": 0.931,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 0.0,
+          "correction": 1.0,
+          "delayed_update": 1.0,
+          "event_time": 1.0,
+          "multi_value": 1.0,
+          "past_state": 1.0,
+          "recurring": 1.0,
+          "temporary": 1.0,
+          "tentative": 1.0,
+          "update": 1.0
+        },
+        "stale_answer_rate": 0.0,
+        "conflict": {
+          "precision": null,
+          "recall": 0.0,
+          "predicted": 0,
+          "actual": 2
+        },
+        "abstention": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 4,
+          "actual": 4
+        },
+        "evidence_recall": 1.0,
+        "evidence_precision": 1.0,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.1775,
+        "ingest_ms_per_episode": 0.1093,
+        "errors": [
+          {
+            "case": "h-conflict-deadline",
+            "question": "When is the project deadline?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "15 July"
+            ]
+          },
+          {
+            "case": "h-conflict-hometown",
+            "question": "Where is Ravi from?",
+            "expected": "conflict",
+            "outcome": "answer",
+            "values": [
+              "Erode"
+            ]
+          }
+        ]
+      },
+      "conflict_only": {
+        "questions": 29,
+        "accuracy": 0.9655,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 1.0,
+          "correction": 1.0,
+          "delayed_update": 1.0,
+          "event_time": 1.0,
+          "multi_value": 1.0,
+          "past_state": 1.0,
+          "recurring": 1.0,
+          "temporary": 1.0,
+          "tentative": 0.0,
+          "update": 1.0
+        },
+        "stale_answer_rate": 0.0,
+        "conflict": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 2,
+          "actual": 2
+        },
+        "abstention": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 4,
+          "actual": 4
+        },
+        "evidence_recall": 1.0,
+        "evidence_precision": 1.0,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.1679,
+        "ingest_ms_per_episode": 0.1087,
+        "errors": [
+          {
+            "case": "h-tentative-service",
+            "question": "When is my car service due?",
+            "expected": "tentative",
+            "outcome": "answer",
+            "values": [
+              "May"
+            ]
+          }
+        ]
+      },
+      "full": {
+        "questions": 29,
+        "accuracy": 1.0,
+        "accuracy_by_category": {
+          "abstention": 1.0,
+          "conditional": 1.0,
+          "contradiction": 1.0,
+          "correction": 1.0,
+          "delayed_update": 1.0,
+          "event_time": 1.0,
+          "multi_value": 1.0,
+          "past_state": 1.0,
+          "recurring": 1.0,
+          "temporary": 1.0,
+          "tentative": 1.0,
+          "update": 1.0
+        },
+        "stale_answer_rate": 0.0,
+        "conflict": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 2,
+          "actual": 2
+        },
+        "abstention": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "predicted": 4,
+          "actual": 4
+        },
+        "evidence_recall": 1.0,
+        "evidence_precision": 1.0,
+        "provenance_faithfulness": 1.0,
+        "latency_ms": 0.1887,
+        "ingest_ms_per_episode": 0.1121,
+        "errors": []
+      }
+    }
+  }
+}

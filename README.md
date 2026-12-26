@@ -113,6 +113,18 @@ All five benchmark runners (`run_bench.py`, `run_multi_user_bench.py`,
 your live `second_brain.db`. Point them at a specific database with
 `DATABASE_URL='sqlite:///./data/bench.db'` if you want a persistent one.
 
+## Personal knowledge graph
+
+The **Memory Graph** page (`/#/memory-graph`) shows what the assistant believes
+about you, built only from your own notes and chat messages: what is current,
+what it replaced, what conflicts, and the source of each. You can confirm,
+correct, reject, pin, expire or delete. Chat uses it to answer with the latest
+value, ask about conflicts, and admit when it does not know.
+
+See [docs/PERSONAL_GRAPH.md](docs/PERSONAL_GRAPH.md) for the design, the
+five-way ablation and the LoCoMo and LongMemEval results, and
+[docs/LONGMEMEVAL.md](docs/LONGMEMEVAL.md) for the retrieval harness.
+
 ## Workspace map
 
 ```text

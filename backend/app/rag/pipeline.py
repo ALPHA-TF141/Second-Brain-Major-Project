@@ -1,3 +1,4 @@
+import re
 import time
 from datetime import datetime
 
@@ -6,6 +7,9 @@ from sqlalchemy.orm import Session
 from app.config import settings
 from app.llm.llm_client import llm_client
 from app.models.conversation import Conversation, ConversationContext, Message, RetrievedMemory
+from app.models.memory import Memory
+from app.personal_graph import store as personal_graph
+from app.personal_graph.query import GRAPH_SLOTS
 from app.prompts.memory_prompt import memory_prompt_builder
 from app.semantic_search.search_engine import semantic_search_engine
 from app.trace.recorder import trace, trace_error
@@ -31,23 +35,51 @@ class RAGPipeline:
         if mode == "detailed":
             limit = min(12, limit + 4)
         results = semantic_search_engine.hybrid_search(db, question, limit=limit)
-        context_items = []
-        for item in results:
-            memory = item["memory"]
-            context_items.append(
-                {
-                    "memory_id": memory.id,
-                    "title": memory.title,
-                    "content": memory.content[:1100],
-                    "source_type": memory.source_type,
-                    "app_source": memory.app_source,
-                    "session_id": memory.session_id,
-                    "screenshot_id": memory.screenshot_id,
-                    "timestamp": memory.created_at,
-                    "score": item["score"],
-                }
-            )
-        return context_items
+        return [self._item(item["memory"], item["score"]) for item in results]
+
+    def consult_graph(self, db: Session, user_id: int, question: str, run_id: str) -> dict | None:
+        """Learn statements in the message, then ask the personal graph about it."""
+        if not settings.pkg_enabled:
+            return None
+        # Voice appends instructions ("Reply in ...") that are not the user's words.
+        question = re.split(r"\n\n(?=Voice command intent:|Reply in )", question)[0].strip()
+        try:
+            learned = personal_graph.learn(db, user_id, question) if settings.pkg_learn_from_chat else None
+            graph = personal_graph.ask(db, user_id, question)
+            graph["learned_memory_id"] = learned["memory_id"] if learned else None
+            return graph
+        except Exception as exc:      # the graph must never block an answer
+            db.rollback()
+            trace_error("rag", "retrieval", exc, run_id=run_id, source="personal-graph",
+                        data={"query": question[:300]})
+            return None
+
+    def add_graph_sources(self, db: Session, graph: dict | None, context_items: list[dict]) -> list[dict]:
+        """Put the sources behind the graph's facts ahead of the similarity hits."""
+        # The message just sent is not evidence about itself.
+        learned = (graph or {}).get("learned_memory_id")
+        context_items = [item for item in context_items if item["memory_id"] != learned]
+        ids = [source["memory_id"] for source in (graph or {}).get("sources", [])][:GRAPH_SLOTS]
+        if not ids:
+            return context_items
+        found = {m.id: m for m in db.query(Memory).filter(Memory.id.in_(ids)).all()}
+        leading = [self._item(found[i], 1.0) for i in ids if i in found]
+        rest = [item for item in context_items if item["memory_id"] not in found]
+        return (leading + rest)[: max(len(context_items), len(leading))]
+
+    @staticmethod
+    def _item(memory, score) -> dict:
+        return {
+            "memory_id": memory.id,
+            "title": memory.title,
+            "content": memory.content[:1100],
+            "source_type": memory.source_type,
+            "app_source": memory.app_source,
+            "session_id": memory.session_id,
+            "screenshot_id": memory.screenshot_id,
+            "timestamp": memory.created_at,
+            "score": score,
+        }
 
     def history(self, db: Session, conversation_id: int):
         rows = (
@@ -68,7 +100,8 @@ class RAGPipeline:
 
         run_id = f"rag:{conversation.id}:{user_message.id}"
         retrieve_started = time.perf_counter()
-        context_items = self.retrieve(db, question, conversation.mode)
+        graph = self.consult_graph(db, user_id, question, run_id)
+        context_items = self.add_graph_sources(db, graph, self.retrieve(db, question, conversation.mode))
         trace(
             "rag", "retrieval", "ok" if context_items else "skipped",
             message=(f"{len(context_items)} memory item(s) retrieved for “{question[:90]}”"
@@ -77,6 +110,8 @@ class RAGPipeline:
             duration_ms=(time.perf_counter() - retrieve_started) * 1000,
             data={"query": question[:300], "mode": conversation.mode,
                   "counts": len(context_items),
+                  "graph": ({"outcome": graph["outcome"], "relations": graph["relations"],
+                             "facts": len(graph["facts"])} if graph else None),
                   "context_used": [{"memory_id": item["memory_id"], "title": item["title"],
                                     "score": round(float(item["score"]), 4),
                                     "chars": len(item["content"])} for item in context_items[:8]]},
@@ -94,16 +129,18 @@ class RAGPipeline:
         db.commit()
 
         history = self.history(db, conversation.id)
-        prompt = memory_prompt_builder.build(question, context_items, history, conversation.mode)
+        prompt = memory_prompt_builder.build(question, context_items, history, conversation.mode, graph=graph)
 
         full_response = ""
         yield {"type": "conversation", "conversation_id": conversation.id, "mode": conversation.mode}
         yield {"type": "references", "items": context_items}
         yield {"type": "typing", "status": "started"}
+        # If no model is reachable, the graph can still answer what it knows.
+        graph_answer = graph["text"] if graph and graph["facts"] else None
 
         llm_started = time.perf_counter()
         try:
-            async for token in llm_client.stream(prompt, context_items):
+            async for token in llm_client.stream(prompt, context_items, fallback_answer=graph_answer):
                 full_response += token
                 yield {"type": "token", "token": token}
         except Exception as exc:
