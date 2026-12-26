@@ -4,6 +4,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from app.assistant import app_context as assistant_context
 from app.config import settings
 from app.llm.llm_client import llm_client
 from app.models.conversation import Conversation, ConversationContext, Message, RetrievedMemory
@@ -53,6 +54,23 @@ class RAGPipeline:
             trace_error("rag", "retrieval", exc, run_id=run_id, source="personal-graph",
                         data={"query": question[:300]})
             return None
+
+    def consult_app(self, db: Session, user_id: int, question: str, run_id: str) -> dict | None:
+        """Read-only facts about the app's modules and database, for app questions only."""
+        try:
+            ctx = assistant_context.build(db, user_id, question)
+        except Exception as exc:      # the assistant must never block an answer
+            db.rollback()
+            trace_error("rag", "retrieval", exc, run_id=run_id, source="app-assistant",
+                        data={"query": question[:300]})
+            return None
+        if ctx:
+            trace("rag", "app_context", "ok",
+                  message=f"App context for “{question[:90]}”: {len(ctx['tables'])} table(s), {len(ctx['modules'])} module(s)",
+                  run_id=run_id, source="app-assistant",
+                  data={"tables": ctx["tables"], "modules": ctx["modules"][:12],
+                        "counts": ctx["counts"]}, value=question[:300])
+        return ctx
 
     def add_graph_sources(self, db: Session, graph: dict | None, context_items: list[dict]) -> list[dict]:
         """Put the sources behind the graph's facts ahead of the similarity hits."""
@@ -129,7 +147,9 @@ class RAGPipeline:
         db.commit()
 
         history = self.history(db, conversation.id)
-        prompt = memory_prompt_builder.build(question, context_items, history, conversation.mode, graph=graph)
+        app_ctx = self.consult_app(db, user_id, question, run_id)
+        prompt = memory_prompt_builder.build(question, context_items, history, conversation.mode, graph=graph,
+                                             app_context=app_ctx["text"] if app_ctx else None)
 
         full_response = ""
         yield {"type": "conversation", "conversation_id": conversation.id, "mode": conversation.mode}
@@ -137,6 +157,8 @@ class RAGPipeline:
         yield {"type": "typing", "status": "started"}
         # If no model is reachable, the graph can still answer what it knows.
         graph_answer = graph["text"] if graph and graph["facts"] else None
+        if not graph_answer and app_ctx:
+            graph_answer = app_ctx["fallback"]
 
         llm_started = time.perf_counter()
         try:

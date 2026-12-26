@@ -60,9 +60,15 @@ def format_graph(graph: dict | None) -> str:
     return "\n".join(lines) + "\n\n"
 
 
+def _app_block(app_context: str | None) -> str:
+    if not app_context:
+        return ""
+    return f"App and database context (read-only):\n{app_context}\n\n"
+
+
 class MemoryPromptBuilder:
     def build(self, question: str, context_items: list[dict], history: list[dict], mode: str = "summary",
-              graph: dict | None = None):
+              graph: dict | None = None, app_context: str | None = None):
         memory_context = self._format_context(context_items)
         conversation_context = self._format_history(history)
         instruction = mode_instructions.get(mode, mode_instructions["summary"])
@@ -73,7 +79,7 @@ class MemoryPromptBuilder:
 Conversation so far:
 {conversation_context}
 
-{format_graph(graph)}Relevant memory context (for your internal reference only):
+{format_graph(graph)}{_app_block(app_context)}Relevant memory context (for your internal reference only):
 {memory_context}
 
 User question:
