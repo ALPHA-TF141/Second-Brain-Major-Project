@@ -111,6 +111,11 @@ class ForgettingService:
                 MemoryConsolidation.canonical_memory_id == memory_id
             ).delete(synchronize_session=False)
             db.query(MemoryTag).filter(MemoryTag.memory_id == memory_id).delete(synchronize_session=False)
+            # Claims quote the source text, so a purge removes them too.
+            from app.models.personal_graph import PKGAssertion, PKGEpisode
+
+            db.query(PKGAssertion).filter(PKGAssertion.source_memory_id == memory_id).delete(synchronize_session=False)
+            db.query(PKGEpisode).filter(PKGEpisode.memory_id == memory_id).delete(synchronize_session=False)
             db.query(MemoryRelationship).filter(
                 (MemoryRelationship.source_memory_id == memory_id)
                 | (MemoryRelationship.target_memory_id == memory_id)

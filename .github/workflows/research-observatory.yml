@@ -25,4 +25,4 @@ jobs:
       - run: pip install -r backend/requirements-research.txt
       - name: Arithmetic, isolation and research regression tests
         working-directory: backend
-        run: python -m pytest tests/test_observatory.py tests/test_temporal_graph.py tests/test_contradictions.py tests/test_neural_research.py -q
+        run: python -m pytest tests/test_observatory.py tests/test_temporal_graph.py tests/test_contradictions.py tests/test_neural_research.py tests/test_longmemeval.py tests/test_personal_graph.py -q

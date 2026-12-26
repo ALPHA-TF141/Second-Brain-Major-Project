@@ -1,4 +1,5 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi.encoders import jsonable_encoder
 
 from app.auth.security import decode_token
 from app.database.session import SessionLocal
@@ -41,7 +42,8 @@ async def chat_stream(websocket: WebSocket):
                 data.get("conversation_id"),
                 data.get("mode", "summary"),
             ):
-                await websocket.send_json(event)
+                # References carry datetimes, which plain send_json cannot encode.
+                await websocket.send_json(jsonable_encoder(event))
     except WebSocketDisconnect:
         pass
     finally:

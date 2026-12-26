@@ -10,7 +10,7 @@ from app.config import settings
 from app.database.init_db import Base, engine, SessionLocal
 from app.auth.security import hash_password
 from app.models.user import User
-from app.routes import auth, memory, research, observatory
+from app.routes import auth, memory, research, observatory, personal_graph
 
 
 @asynccontextmanager
@@ -30,6 +30,7 @@ app.include_router(auth.router, prefix='/api/auth')
 app.include_router(memory.router, prefix='/api/memory')
 app.include_router(research.router)
 app.include_router(observatory.router)
+app.include_router(personal_graph.router)
 
 
 @app.get('/api/health')

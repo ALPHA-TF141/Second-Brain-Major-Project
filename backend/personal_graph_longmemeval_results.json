@@ -1,0 +1,547 @@
+{
+  "dataset": "LongMemEval",
+  "questions": 500,
+  "counted": 419,
+  "corpus": "user turns",
+  "ranker": "bm25",
+  "graph_slots": 3,
+  "systems": {
+    "flat": {
+      "turn": {
+        "overall": {
+          "recall_any@5": 0.8735,
+          "recall_all@5": 0.6635,
+          "recall_any@10": 0.9284,
+          "recall_all@10": 0.7852,
+          "ndcg_any@10": 0.7265
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.8472,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9583,
+          "ndcg_any@10": 0.8162
+        },
+        "multi-session": {
+          "recall_any@5": 0.8678,
+          "recall_all@5": 0.4628,
+          "recall_any@10": 0.9256,
+          "recall_all@10": 0.6116,
+          "ndcg_any@10": 0.6428
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.5667,
+          "recall_all@5": 0.3667,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.6667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9375,
+          "recall_all@5": 0.9375,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.8583,
+          "recall_all@5": 0.6772,
+          "recall_any@10": 0.9055,
+          "recall_all@10": 0.7795,
+          "ndcg_any@10": 0.7138
+        }
+      },
+      "session": {
+        "overall": {
+          "recall_any@5": 0.895,
+          "recall_all@5": 0.7255,
+          "recall_any@10": 0.9403,
+          "recall_all@10": 0.8305,
+          "ndcg_any@10": 0.7328
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.9167,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9722,
+          "ndcg_any@10": 0.8182
+        },
+        "multi-session": {
+          "recall_any@5": 0.8926,
+          "recall_all@5": 0.5041,
+          "recall_any@10": 0.9504,
+          "recall_all@10": 0.6942,
+          "ndcg_any@10": 0.6571
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.6333,
+          "recall_all@5": 0.6333,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.7667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9688,
+          "recall_all@5": 0.9688,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.874,
+          "recall_all@5": 0.7244,
+          "recall_any@10": 0.9213,
+          "recall_all@10": 0.8189,
+          "ndcg_any@10": 0.72
+        }
+      }
+    },
+    "temporal_graph": {
+      "turn": {
+        "overall": {
+          "recall_any@5": 0.8735,
+          "recall_all@5": 0.6611,
+          "recall_any@10": 0.9284,
+          "recall_all@10": 0.7852,
+          "ndcg_any@10": 0.7256
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.8472,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9583,
+          "ndcg_any@10": 0.8123
+        },
+        "multi-session": {
+          "recall_any@5": 0.8678,
+          "recall_all@5": 0.4545,
+          "recall_any@10": 0.9256,
+          "recall_all@10": 0.6116,
+          "ndcg_any@10": 0.6368
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.5667,
+          "recall_all@5": 0.3667,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.6667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9375,
+          "recall_all@5": 0.9375,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.8583,
+          "recall_all@5": 0.6772,
+          "recall_any@10": 0.9055,
+          "recall_all@10": 0.7795,
+          "ndcg_any@10": 0.7189
+        }
+      },
+      "session": {
+        "overall": {
+          "recall_any@5": 0.895,
+          "recall_all@5": 0.7232,
+          "recall_any@10": 0.9403,
+          "recall_all@10": 0.8305,
+          "ndcg_any@10": 0.732
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.9167,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9722,
+          "ndcg_any@10": 0.8143
+        },
+        "multi-session": {
+          "recall_any@5": 0.8926,
+          "recall_all@5": 0.4959,
+          "recall_any@10": 0.9504,
+          "recall_all@10": 0.6942,
+          "ndcg_any@10": 0.651
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.6333,
+          "recall_all@5": 0.6333,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.7667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9688,
+          "recall_all@5": 0.9688,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.874,
+          "recall_all@5": 0.7244,
+          "recall_any@10": 0.9213,
+          "recall_all@10": 0.8189,
+          "ndcg_any@10": 0.7251
+        }
+      }
+    },
+    "consolidation_only": {
+      "turn": {
+        "overall": {
+          "recall_any@5": 0.8735,
+          "recall_all@5": 0.6611,
+          "recall_any@10": 0.9284,
+          "recall_all@10": 0.7852,
+          "ndcg_any@10": 0.7256
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.8472,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9583,
+          "ndcg_any@10": 0.8123
+        },
+        "multi-session": {
+          "recall_any@5": 0.8678,
+          "recall_all@5": 0.4545,
+          "recall_any@10": 0.9256,
+          "recall_all@10": 0.6116,
+          "ndcg_any@10": 0.6368
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.5667,
+          "recall_all@5": 0.3667,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.6667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9375,
+          "recall_all@5": 0.9375,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.8583,
+          "recall_all@5": 0.6772,
+          "recall_any@10": 0.9055,
+          "recall_all@10": 0.7795,
+          "ndcg_any@10": 0.7189
+        }
+      },
+      "session": {
+        "overall": {
+          "recall_any@5": 0.895,
+          "recall_all@5": 0.7232,
+          "recall_any@10": 0.9403,
+          "recall_all@10": 0.8305,
+          "ndcg_any@10": 0.732
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.9167,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9722,
+          "ndcg_any@10": 0.8143
+        },
+        "multi-session": {
+          "recall_any@5": 0.8926,
+          "recall_all@5": 0.4959,
+          "recall_any@10": 0.9504,
+          "recall_all@10": 0.6942,
+          "ndcg_any@10": 0.651
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.6333,
+          "recall_all@5": 0.6333,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.7667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9688,
+          "recall_all@5": 0.9688,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.874,
+          "recall_all@5": 0.7244,
+          "recall_any@10": 0.9213,
+          "recall_all@10": 0.8189,
+          "ndcg_any@10": 0.7251
+        }
+      }
+    },
+    "conflict_only": {
+      "turn": {
+        "overall": {
+          "recall_any@5": 0.8735,
+          "recall_all@5": 0.6611,
+          "recall_any@10": 0.9284,
+          "recall_all@10": 0.7852,
+          "ndcg_any@10": 0.7256
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.8472,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9583,
+          "ndcg_any@10": 0.8123
+        },
+        "multi-session": {
+          "recall_any@5": 0.8678,
+          "recall_all@5": 0.4545,
+          "recall_any@10": 0.9256,
+          "recall_all@10": 0.6116,
+          "ndcg_any@10": 0.6368
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.5667,
+          "recall_all@5": 0.3667,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.6667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9375,
+          "recall_all@5": 0.9375,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.8583,
+          "recall_all@5": 0.6772,
+          "recall_any@10": 0.9055,
+          "recall_all@10": 0.7795,
+          "ndcg_any@10": 0.7189
+        }
+      },
+      "session": {
+        "overall": {
+          "recall_any@5": 0.895,
+          "recall_all@5": 0.7232,
+          "recall_any@10": 0.9403,
+          "recall_all@10": 0.8305,
+          "ndcg_any@10": 0.732
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.9167,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9722,
+          "ndcg_any@10": 0.8143
+        },
+        "multi-session": {
+          "recall_any@5": 0.8926,
+          "recall_all@5": 0.4959,
+          "recall_any@10": 0.9504,
+          "recall_all@10": 0.6942,
+          "ndcg_any@10": 0.651
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.6333,
+          "recall_all@5": 0.6333,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.7667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9688,
+          "recall_all@5": 0.9688,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.874,
+          "recall_all@5": 0.7244,
+          "recall_any@10": 0.9213,
+          "recall_all@10": 0.8189,
+          "ndcg_any@10": 0.7251
+        }
+      }
+    },
+    "full": {
+      "turn": {
+        "overall": {
+          "recall_any@5": 0.8735,
+          "recall_all@5": 0.6611,
+          "recall_any@10": 0.9284,
+          "recall_all@10": 0.7852,
+          "ndcg_any@10": 0.7256
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.8472,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9583,
+          "ndcg_any@10": 0.8123
+        },
+        "multi-session": {
+          "recall_any@5": 0.8678,
+          "recall_all@5": 0.4545,
+          "recall_any@10": 0.9256,
+          "recall_all@10": 0.6116,
+          "ndcg_any@10": 0.6368
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.5667,
+          "recall_all@5": 0.3667,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.6667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9375,
+          "recall_all@5": 0.9375,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.8583,
+          "recall_all@5": 0.6772,
+          "recall_any@10": 0.9055,
+          "recall_all@10": 0.7795,
+          "ndcg_any@10": 0.7189
+        }
+      },
+      "session": {
+        "overall": {
+          "recall_any@5": 0.895,
+          "recall_all@5": 0.7232,
+          "recall_any@10": 0.9403,
+          "recall_all@10": 0.8305,
+          "ndcg_any@10": 0.732
+        },
+        "knowledge-update": {
+          "recall_any@5": 0.9861,
+          "recall_all@5": 0.9167,
+          "recall_any@10": 1.0,
+          "recall_all@10": 0.9722,
+          "ndcg_any@10": 0.8143
+        },
+        "multi-session": {
+          "recall_any@5": 0.8926,
+          "recall_all@5": 0.4959,
+          "recall_any@10": 0.9504,
+          "recall_all@10": 0.6942,
+          "ndcg_any@10": 0.651
+        },
+        "single-session-assistant": {
+          "recall_any@5": 0.8,
+          "recall_all@5": 0.8,
+          "recall_any@10": 0.8,
+          "recall_all@10": 0.8,
+          "ndcg_any@10": 0.7
+        },
+        "single-session-preference": {
+          "recall_any@5": 0.6333,
+          "recall_all@5": 0.6333,
+          "recall_any@10": 0.7667,
+          "recall_all@10": 0.7667,
+          "ndcg_any@10": 0.4839
+        },
+        "single-session-user": {
+          "recall_any@5": 0.9688,
+          "recall_all@5": 0.9688,
+          "recall_any@10": 0.9844,
+          "recall_all@10": 0.9844,
+          "ndcg_any@10": 0.9247
+        },
+        "temporal-reasoning": {
+          "recall_any@5": 0.874,
+          "recall_all@5": 0.7244,
+          "recall_any@10": 0.9213,
+          "recall_all@10": 0.8189,
+          "ndcg_any@10": 0.7251
+        }
+      }
+    }
+  },
+  "cost": {
+    "turns": 102236,
+    "claims": 17653,
+    "extract_ms_per_turn": 0.399,
+    "consolidate_and_query_ms_per_question": {
+      "temporal_graph": 1.1,
+      "consolidation_only": 1.1,
+      "conflict_only": 1.0,
+      "full": 1.0
+    },
+    "questions_where_graph_changed_top5": {
+      "temporal_graph": 15,
+      "consolidation_only": 15,
+      "conflict_only": 15,
+      "full": 15
+    }
+  }
+}

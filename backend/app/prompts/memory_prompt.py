@@ -1,3 +1,6 @@
+from datetime import datetime
+
+
 mode_instructions = {
     "summary": "Answer concisely with the most important remembered facts.",
     "detailed": "Give a detailed answer with evidence from memory context.",
@@ -24,8 +27,42 @@ Response mode: {mode}
 """
 
 
+def _when(value: str | None) -> str:
+    return datetime.fromisoformat(value).strftime("%d %b %Y") if value else ""
+
+
+def format_graph(graph: dict | None) -> str:
+    """The evidence subgraph as instructions the model can follow."""
+    if not graph or not graph.get("relations") and not graph.get("facts"):
+        return ""
+    lines = [f"Today is {datetime.utcnow():%d %b %Y}.",
+             "Memory graph (built from the user's own statements):"]
+    for fact in graph.get("facts", []) + graph.get("history", [])[:6]:
+        dates = ""
+        if fact["valid_from"]:
+            dates += f", from {_when(fact['valid_from'])}"
+        if fact["valid_to"]:
+            dates += f", until {_when(fact['valid_to'])}"
+        condition = f", when {fact['condition']}" if fact["condition"] else ""
+        lines.append(f"- {fact['label']}: {fact['value']} [{fact['status']}{condition}{dates}; "
+                     f"said {_when(fact['first_recorded'])}]")
+    outcome = graph.get("outcome")
+    if outcome == "conflict":
+        lines.append("These claims conflict and neither is confirmed: say so, give both, and ask which is right.")
+    elif outcome == "tentative":
+        lines.append("This was only said tentatively: say you are not sure.")
+    elif not graph.get("facts"):
+        lines.append("The graph has nothing that answers this. If the memories below do not either, "
+                     "say you don't know; do not guess.")
+    else:
+        lines.append("Give the latest value; mention the earlier one only if it helps. "
+                     "If nothing here or below answers, say you don't know.")
+    return "\n".join(lines) + "\n\n"
+
+
 class MemoryPromptBuilder:
-    def build(self, question: str, context_items: list[dict], history: list[dict], mode: str = "summary"):
+    def build(self, question: str, context_items: list[dict], history: list[dict], mode: str = "summary",
+              graph: dict | None = None):
         memory_context = self._format_context(context_items)
         conversation_context = self._format_history(history)
         instruction = mode_instructions.get(mode, mode_instructions["summary"])
@@ -36,7 +73,7 @@ class MemoryPromptBuilder:
 Conversation so far:
 {conversation_context}
 
-Relevant memory context (for your internal reference only):
+{format_graph(graph)}Relevant memory context (for your internal reference only):
 {memory_context}
 
 User question:

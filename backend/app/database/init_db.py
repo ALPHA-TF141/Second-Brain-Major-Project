@@ -6,6 +6,7 @@ from app.models.conversation import AIFeedback, AISummary, Conversation, Convers
 from app.models.graph import ConceptCluster, GraphEdge, GraphMetadata, GraphNode, LearningProgression, TopicRelationship
 from app.models.memory import Memory, MemoryRelationship, MemoryTag, SearchIndex, SessionSummary
 from app.models.ocr import DetectedTopic, ExtractedText, OCRMetadata, ProcessedSession, SemanticChunk
+from app.models.personal_graph import PKGAssertion, PKGEntity, PKGEpisode
 from app.models.semantic import EmbeddingJob, MemoryCluster, SearchHistory, SemanticRelationship, VectorMemory
 from app.models.research import (
     ForgottenMemory,
@@ -148,6 +149,9 @@ __all__ = [
     "MemoryTag",
     "Message",
     "OCRMetadata",
+    "PKGAssertion",
+    "PKGEntity",
+    "PKGEpisode",
     "ProcessedSession",
     "RetrievedMemory",
     "SearchIndex",

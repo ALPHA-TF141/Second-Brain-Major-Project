@@ -174,6 +174,7 @@ export default function AppLayout() {
     { label: 'Gmail', path: '/gmail', icon: Mail },
     { label: 'Knowledge', path: '/knowledge', icon: BookOpen },
     { label: 'Process Monitor', path: '/monitor', icon: Gauge, badge: 'LIVE' },
+    { label: 'Memory Graph', path: '/memory-graph', icon: Network },
     { label: 'Memory Lab', path: '/memory-lab', icon: FlaskConical },
     { label: 'Integrations', path: '/integrations', icon: Link2 },
     { label: 'Settings', path: '/settings', icon: Settings },

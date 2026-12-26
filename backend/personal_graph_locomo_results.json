@@ -1,0 +1,336 @@
+{
+  "dataset": "LoCoMo locomo10",
+  "samples": 10,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "graph_slots": 3,
+  "recall": {
+    "bm25": {
+      "flat": {
+        "recall@5": {
+          "categories_1_to_4": 0.5115,
+          "multi-hop": 0.2278,
+          "temporal": 0.6218,
+          "open-domain": 0.2237,
+          "single-hop": 0.5961,
+          "adversarial": 0.5953
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.5988,
+          "multi-hop": 0.3283,
+          "temporal": 0.7038,
+          "open-domain": 0.2709,
+          "single-hop": 0.6853,
+          "adversarial": 0.6906
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.685,
+          "multi-hop": 0.4554,
+          "temporal": 0.7619,
+          "open-domain": 0.3435,
+          "single-hop": 0.7699,
+          "adversarial": 0.7803
+        }
+      },
+      "temporal_graph": {
+        "recall@5": {
+          "categories_1_to_4": 0.511,
+          "multi-hop": 0.2319,
+          "temporal": 0.6327,
+          "open-domain": 0.2509,
+          "single-hop": 0.5866,
+          "adversarial": 0.5841
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.6023,
+          "multi-hop": 0.3332,
+          "temporal": 0.7038,
+          "open-domain": 0.2981,
+          "single-hop": 0.6871,
+          "adversarial": 0.6906
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.6868,
+          "multi-hop": 0.4559,
+          "temporal": 0.7619,
+          "open-domain": 0.3562,
+          "single-hop": 0.7717,
+          "adversarial": 0.7803
+        }
+      },
+      "consolidation_only": {
+        "recall@5": {
+          "categories_1_to_4": 0.511,
+          "multi-hop": 0.2319,
+          "temporal": 0.6327,
+          "open-domain": 0.2509,
+          "single-hop": 0.5866,
+          "adversarial": 0.5841
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.6023,
+          "multi-hop": 0.3332,
+          "temporal": 0.7038,
+          "open-domain": 0.2981,
+          "single-hop": 0.6871,
+          "adversarial": 0.6906
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.6868,
+          "multi-hop": 0.4559,
+          "temporal": 0.7619,
+          "open-domain": 0.3562,
+          "single-hop": 0.7717,
+          "adversarial": 0.7803
+        }
+      },
+      "conflict_only": {
+        "recall@5": {
+          "categories_1_to_4": 0.511,
+          "multi-hop": 0.2319,
+          "temporal": 0.6327,
+          "open-domain": 0.2509,
+          "single-hop": 0.5866,
+          "adversarial": 0.5841
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.6023,
+          "multi-hop": 0.3332,
+          "temporal": 0.7038,
+          "open-domain": 0.2981,
+          "single-hop": 0.6871,
+          "adversarial": 0.6906
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.6868,
+          "multi-hop": 0.4559,
+          "temporal": 0.7619,
+          "open-domain": 0.3562,
+          "single-hop": 0.7717,
+          "adversarial": 0.7803
+        }
+      },
+      "full": {
+        "recall@5": {
+          "categories_1_to_4": 0.511,
+          "multi-hop": 0.2319,
+          "temporal": 0.6327,
+          "open-domain": 0.2509,
+          "single-hop": 0.5866,
+          "adversarial": 0.5841
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.6023,
+          "multi-hop": 0.3332,
+          "temporal": 0.7038,
+          "open-domain": 0.2981,
+          "single-hop": 0.6871,
+          "adversarial": 0.6906
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.6868,
+          "multi-hop": 0.4559,
+          "temporal": 0.7619,
+          "open-domain": 0.3562,
+          "single-hop": 0.7717,
+          "adversarial": 0.7803
+        }
+      }
+    },
+    "dense": {
+      "flat": {
+        "recall@5": {
+          "categories_1_to_4": 0.3543,
+          "multi-hop": 0.176,
+          "temporal": 0.4047,
+          "open-domain": 0.1721,
+          "single-hop": 0.4148,
+          "adversarial": 0.2365
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.4446,
+          "multi-hop": 0.2456,
+          "temporal": 0.4961,
+          "open-domain": 0.2497,
+          "single-hop": 0.5129,
+          "adversarial": 0.3386
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.5763,
+          "multi-hop": 0.3941,
+          "temporal": 0.6231,
+          "open-domain": 0.3554,
+          "single-hop": 0.6437,
+          "adversarial": 0.4596
+        }
+      },
+      "temporal_graph": {
+        "recall@5": {
+          "categories_1_to_4": 0.3927,
+          "multi-hop": 0.1798,
+          "temporal": 0.5761,
+          "open-domain": 0.1821,
+          "single-hop": 0.4172,
+          "adversarial": 0.2298
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.4743,
+          "multi-hop": 0.2508,
+          "temporal": 0.616,
+          "open-domain": 0.2742,
+          "single-hop": 0.517,
+          "adversarial": 0.3386
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.5957,
+          "multi-hop": 0.3988,
+          "temporal": 0.7025,
+          "open-domain": 0.3609,
+          "single-hop": 0.6467,
+          "adversarial": 0.4596
+        }
+      },
+      "consolidation_only": {
+        "recall@5": {
+          "categories_1_to_4": 0.3927,
+          "multi-hop": 0.1798,
+          "temporal": 0.5761,
+          "open-domain": 0.1821,
+          "single-hop": 0.4172,
+          "adversarial": 0.2298
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.4743,
+          "multi-hop": 0.2508,
+          "temporal": 0.616,
+          "open-domain": 0.2742,
+          "single-hop": 0.517,
+          "adversarial": 0.3386
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.5957,
+          "multi-hop": 0.3988,
+          "temporal": 0.7025,
+          "open-domain": 0.3609,
+          "single-hop": 0.6467,
+          "adversarial": 0.4596
+        }
+      },
+      "conflict_only": {
+        "recall@5": {
+          "categories_1_to_4": 0.3927,
+          "multi-hop": 0.1798,
+          "temporal": 0.5761,
+          "open-domain": 0.1821,
+          "single-hop": 0.4172,
+          "adversarial": 0.2298
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.4743,
+          "multi-hop": 0.2508,
+          "temporal": 0.616,
+          "open-domain": 0.2742,
+          "single-hop": 0.517,
+          "adversarial": 0.3386
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.5957,
+          "multi-hop": 0.3988,
+          "temporal": 0.7025,
+          "open-domain": 0.3609,
+          "single-hop": 0.6467,
+          "adversarial": 0.4596
+        }
+      },
+      "full": {
+        "recall@5": {
+          "categories_1_to_4": 0.3927,
+          "multi-hop": 0.1798,
+          "temporal": 0.5761,
+          "open-domain": 0.1821,
+          "single-hop": 0.4172,
+          "adversarial": 0.2298
+        },
+        "recall@10": {
+          "categories_1_to_4": 0.4743,
+          "multi-hop": 0.2508,
+          "temporal": 0.616,
+          "open-domain": 0.2742,
+          "single-hop": 0.517,
+          "adversarial": 0.3386
+        },
+        "recall@25": {
+          "categories_1_to_4": 0.5957,
+          "multi-hop": 0.3988,
+          "temporal": 0.7025,
+          "open-domain": 0.3609,
+          "single-hop": 0.6467,
+          "adversarial": 0.4596
+        }
+      }
+    }
+  },
+  "temporal_f1": {
+    "bm25": {
+      "session_date_of_top_turn": 0.3579,
+      "resolved_date_of_top_turn": 0.452,
+      "graph_event_date_else_resolved": 0.4939,
+      "questions": 321,
+      "answered_from_graph": 168
+    },
+    "dense": {
+      "session_date_of_top_turn": 0.3075,
+      "resolved_date_of_top_turn": 0.3588,
+      "graph_event_date_else_resolved": 0.4898,
+      "questions": 321,
+      "answered_from_graph": 168
+    }
+  },
+  "cost": {
+    "turns": 5882,
+    "questions": 1986,
+    "claims": 1115,
+    "event_claims": 937,
+    "raw_chars": 819322,
+    "claim_value_chars": 59679,
+    "extract_ms_per_turn": 0.311,
+    "consolidate_ms_per_conversation": {
+      "temporal_graph": 1.8,
+      "consolidation_only": 1.8,
+      "conflict_only": 1.8,
+      "full": 1.8
+    },
+    "query_ms": {
+      "temporal_graph": 0.27,
+      "consolidation_only": 0.23,
+      "conflict_only": 0.21,
+      "full": 0.21,
+      "bm25": 1.16,
+      "dense": 0.11
+    },
+    "attribute_fact_status": {
+      "temporal_graph": {
+        "current": 171,
+        "past": 5
+      },
+      "consolidation_only": {
+        "current": 162,
+        "superseded": 3,
+        "tentative": 3,
+        "past": 5
+      },
+      "conflict_only": {
+        "current": 165,
+        "disputed": 5,
+        "superseded": 1,
+        "past": 5
+      },
+      "full": {
+        "current": 162,
+        "superseded": 3,
+        "tentative": 3,
+        "past": 5
+      }
+    },
+    "gold_ids_missing_from_conversation": 2
+  }
+}

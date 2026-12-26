@@ -7,6 +7,7 @@ import GmailWorkspace from '../pages/GmailWorkspace.jsx';
 import KnowledgeWorkspace from '../pages/KnowledgeWorkspace.jsx';
 import IntegrationsManager from '../pages/IntegrationsManager.jsx';
 import MemoryLab from '../pages/MemoryLab.jsx';
+import MemoryGraph from '../pages/MemoryGraph.jsx';
 import ProcessMonitor from '../pages/ProcessMonitor.jsx';
 import VoiceAssistant from '../pages/VoiceAssistant.jsx';
 import Settings from '../pages/Settings.jsx';
@@ -37,6 +38,9 @@ export default function AppRoutes() {
         {/* Research layer demonstration: temporal PKG, conflicts,
             consolidation, forgetting, gaps and PersonalBrain-Bench */}
         <Route path="/memory-lab" element={<MemoryLab />} />
+
+        {/* Personal knowledge graph: facts, provenance and user controls */}
+        <Route path="/memory-graph" element={<MemoryGraph />} />
 
         {/* Web & social ingestion + connected accounts */}
         <Route path="/integrations" element={<IntegrationsManager />} />

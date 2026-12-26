@@ -1,0 +1,100 @@
+{
+  "description": "Held-out controlled cases, written before the extractor and never used to tune it. Same author as dev.json, so they are not an independent benchmark.",
+  "cases": [
+    {"id": "h-update-based", "category": "update",
+     "episodes": [["2024-11-02", "user", "We're based in Coimbatore."], ["2025-07-19", "user", "We've relocated to Trichy."]],
+     "questions": [{"date": "2025-08-01", "question": "Where am I based?", "expect": "answer", "values": ["Trichy"], "stale": ["Coimbatore"], "evidence": [1]}]},
+    {"id": "h-update-phone", "category": "update",
+     "episodes": [["2024-02-02", "user", "My phone is a Pixel 7."], ["2025-10-05", "user", "Upgraded to an iPhone 16 today."]],
+     "questions": [{"date": "2025-11-01", "question": "What phone do I use?", "expect": "answer", "values": ["iPhone 16"], "stale": ["Pixel 7"], "evidence": [1]}]},
+    {"id": "h-update-engaged", "category": "update",
+     "episodes": [["2024-09-01", "user", "I'm dating Karthik."], ["2025-10-05", "user", "Karthik and I got engaged last night!"]],
+     "questions": [{"date": "2025-11-01", "question": "Am I engaged?", "expect": "answer", "values": ["engaged"], "stale": ["dating"], "evidence": [1]}]},
+    {"id": "h-update-role", "category": "update",
+     "episodes": [["2024-04-01", "user", "I'm a software tester."], ["2025-09-12", "user", "Got promoted, so I'm now a team lead."]],
+     "questions": [{"date": "2025-10-01", "question": "What is my role now?", "expect": "answer", "values": ["team lead"], "stale": ["tester"], "evidence": [1]}]},
+    {"id": "h-update-language", "category": "update",
+     "episodes": [["2024-04-01", "user", "I usually code in Java."], ["2025-09-12", "user", "I've switched to Go for all my side projects."]],
+     "questions": [{"date": "2025-10-01", "question": "Which language do I code in now?", "expect": "answer", "values": ["Go"], "stale": ["Java"], "evidence": [1]}]},
+
+    {"id": "h-past-diet", "category": "past_state",
+     "episodes": [["2021-03-01", "user", "I'm a vegetarian."], ["2023-05-01", "user", "I started eating chicken this year."]],
+     "questions": [{"date": "2025-06-01", "question": "What was my diet back in 2021?", "expect": "answer", "values": ["vegetarian"], "stale": [], "evidence": [0]}]},
+    {"id": "h-past-car", "category": "past_state",
+     "episodes": [["2022-02-01", "user", "I drive a Maruti Swift."], ["2025-01-10", "user", "Now I drive a Tata Nexon."]],
+     "questions": [
+       {"date": "2025-03-01", "question": "What car did I drive before?", "expect": "answer", "values": ["Swift"], "stale": ["Nexon"], "evidence": [0]},
+       {"date": "2025-03-01", "question": "What do I drive?", "expect": "answer", "values": ["Nexon"], "stale": ["Swift"], "evidence": [1]}]},
+    {"id": "h-past-german", "category": "past_state",
+     "episodes": [["2025-02-01", "user", "Last year I was learning German."], ["2025-03-01", "user", "I'm learning Japanese."]],
+     "questions": [{"date": "2025-12-01", "question": "What language was I learning last year?", "expect": "answer", "values": ["German"], "stale": ["Japanese"], "evidence": [0]}]},
+
+    {"id": "h-delayed-captain", "category": "delayed_update",
+     "episodes": [["2025-06-10", "user", "I'm the captain of my hostel cricket team."], ["2025-08-10", "user", "In school I was the captain of the chess club."]],
+     "questions": [{"date": "2025-09-01", "question": "What am I the captain of?", "expect": "answer", "values": ["cricket"], "stale": ["chess"], "evidence": [0]}]},
+    {"id": "h-delayed-flat", "category": "delayed_update",
+     "episodes": [["2025-02-10", "user", "We bought a flat in Adyar."], ["2025-03-10", "user", "Before that we rented in Velachery for years."]],
+     "questions": [{"date": "2025-04-01", "question": "Where is our flat?", "expect": "answer", "values": ["Adyar"], "stale": ["Velachery"], "evidence": [0]}]},
+
+    {"id": "h-correction-wifi", "category": "correction",
+     "episodes": [["2025-02-10", "user", "The wifi password is mango123."], ["2025-02-10", "user", "Oops, the wifi password is mango456, I typed it wrong."]],
+     "questions": [{"date": "2025-03-01", "question": "What is the wifi password?", "expect": "answer", "values": ["mango456"], "stale": ["mango123"], "evidence": [1]}]},
+    {"id": "h-correction-roll", "category": "correction",
+     "episodes": [["2025-02-10", "user", "My roll number is 21CS045."], ["2025-02-11", "user", "No wait, my roll number is 21CS054."]],
+     "questions": [{"date": "2025-03-01", "question": "What is my roll number?", "expect": "answer", "values": ["21CS054"], "stale": ["21CS045"], "evidence": [1]}]},
+
+    {"id": "h-temporary-sugar", "category": "temporary",
+     "episodes": [["2025-04-02", "user", "I'm avoiding sugar this month."]],
+     "questions": [
+       {"date": "2025-04-15", "question": "What am I avoiding right now?", "expect": "answer", "values": ["sugar"], "stale": [], "evidence": [0]},
+       {"date": "2025-07-15", "question": "What am I avoiding right now?", "expect": "abstain", "values": [], "stale": ["sugar"], "evidence": []}]},
+    {"id": "h-temporary-wfh", "category": "temporary",
+     "episodes": [["2024-04-02", "user", "I work from the office."], ["2025-05-05", "user", "I'm working from home for the next two weeks."]],
+     "questions": [
+       {"date": "2025-05-10", "question": "Where am I working from?", "expect": "answer", "values": ["home"], "stale": ["office"], "evidence": [1]},
+       {"date": "2025-07-01", "question": "Where do I work from?", "expect": "answer", "values": ["office"], "stale": ["home"], "evidence": [0]}]},
+
+    {"id": "h-recurring-parents", "category": "recurring",
+     "episodes": [["2025-01-05", "user", "I call my parents every Sunday."], ["2025-02-11", "user", "I called them on Tuesday this week."]],
+     "questions": [{"date": "2025-03-01", "question": "When do I usually call my parents?", "expect": "answer", "values": ["Sunday"], "stale": ["Tuesday"], "evidence": [0]}]},
+
+    {"id": "h-conditional-season", "category": "conditional",
+     "episodes": [["2025-01-05", "user", "In summer I drink buttermilk."], ["2025-01-06", "user", "In winter I drink hot chocolate."]],
+     "questions": [{"date": "2025-03-01", "question": "What do I drink in winter?", "expect": "answer", "values": ["hot chocolate"], "stale": ["buttermilk"], "evidence": [1]}]},
+
+    {"id": "h-conflict-deadline", "category": "contradiction",
+     "episodes": [["2025-05-05", "user", "The project deadline is 30 June."], ["2025-05-07", "user", "The project deadline is 15 July."]],
+     "questions": [{"date": "2025-05-10", "question": "When is the project deadline?", "expect": "conflict", "values": ["30 June", "15 July"], "stale": [], "evidence": [0, 1]}]},
+    {"id": "h-conflict-hometown", "category": "contradiction",
+     "episodes": [["2025-05-05", "Ravi", "I'm from Salem."], ["2025-05-09", "Meena", "Ravi is from Erode, as far as I know."]],
+     "questions": [{"date": "2025-05-20", "question": "Where is Ravi from?", "expect": "conflict", "values": ["Salem", "Erode"], "stale": [], "evidence": [0, 1]}]},
+
+    {"id": "h-tentative-service", "category": "tentative",
+     "episodes": [["2025-03-05", "user", "I'm fairly sure my car service is due in May, but I'm not certain."]],
+     "questions": [{"date": "2025-03-20", "question": "When is my car service due?", "expect": "tentative", "values": ["May"], "stale": [], "evidence": [0]}]},
+
+    {"id": "h-abstain-allergy", "category": "abstention",
+     "episodes": [["2025-03-05", "user", "I love trekking in the Western Ghats."]],
+     "questions": [{"date": "2025-03-20", "question": "Do I have any allergies?", "expect": "abstain", "values": [], "stale": [], "evidence": []}]},
+    {"id": "h-abstain-blood", "category": "abstention",
+     "episodes": [["2025-03-05", "user", "I donated blood at the college camp yesterday."]],
+     "questions": [{"date": "2025-03-20", "question": "What is my blood group?", "expect": "abstain", "values": [], "stale": [], "evidence": []}]},
+    {"id": "h-abstain-promotion", "category": "abstention",
+     "episodes": [["2025-03-05", "Meena", "I got a promotion!"], ["2025-03-06", "Ravi", "Congratulations, you deserve it."]],
+     "questions": [{"date": "2025-03-20", "question": "Did Ravi get a promotion?", "expect": "abstain", "values": [], "stale": [], "evidence": []}]},
+
+    {"id": "h-multi-hobbies", "category": "multi_value",
+     "episodes": [["2025-03-05", "user", "I've been into photography lately."], ["2025-04-05", "user", "Took up gardening too."]],
+     "questions": [{"date": "2025-05-01", "question": "What are my hobbies?", "expect": "answer", "values": ["photography", "gardening"], "stale": [], "evidence": [0, 1]}]},
+    {"id": "h-multi-allergy", "category": "multi_value",
+     "episodes": [["2025-03-05", "user", "I'm allergic to penicillin."], ["2025-04-05", "user", "Also allergic to dust."]],
+     "questions": [{"date": "2025-05-01", "question": "What am I allergic to?", "expect": "answer", "values": ["penicillin", "dust"], "stale": [], "evidence": [0, 1]}]},
+
+    {"id": "h-event-internship", "category": "event_time",
+     "episodes": [["2025-07-10", "user", "Finished my internship last month."]],
+     "questions": [{"date": "2025-08-01", "question": "When did I finish my internship?", "expect": "answer", "values": ["June 2025"], "stale": [], "evidence": [0]}]},
+    {"id": "h-event-wedding", "category": "event_time",
+     "episodes": [["2025-04-21", "user", "My cousin's wedding was last Saturday."]],
+     "questions": [{"date": "2025-05-01", "question": "When was my cousin's wedding?", "expect": "answer", "values": ["19 April 2025"], "stale": [], "evidence": [0]}]}
+  ]
+}

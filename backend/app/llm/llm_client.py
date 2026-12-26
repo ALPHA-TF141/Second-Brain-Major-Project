@@ -84,7 +84,7 @@ class LLMClient:
         )
         return chosen
 
-    async def stream(self, messages: list[dict], fallback_context: list[dict]):
+    async def stream(self, messages: list[dict], fallback_context: list[dict], fallback_answer: str | None = None):
         if self.has_openai():
             # If pointing to local Ollama, prefer Ollama's native /api/chat which is 100% reliable
             is_ollama = "11434" in settings.openai_base_url or "ollama" in settings.openai_base_url.lower()
@@ -116,7 +116,7 @@ class LLMClient:
                 except Exception:
                     pass
 
-        async for token in self._stream_local_fallback(messages, fallback_context):
+        async for token in self._stream_local_fallback(messages, fallback_context, fallback_answer):
             yield token
 
     async def _stream_ollama(self, messages: list[dict]):
@@ -161,13 +161,16 @@ class LLMClient:
             if token:
                 yield token
 
-    async def _stream_local_fallback(self, messages: list[dict], fallback_context: list[dict]):
+    async def _stream_local_fallback(self, messages: list[dict], fallback_context: list[dict],
+                                     fallback_answer: str | None = None):
         question = messages[-1]["content"].split("User question:")[-1].strip()
 
         # Be honest about WHY the generative model did not answer. Previously this
         # always blamed missing memory context, even when the real cause was that
         # the local model was not running or the configured model was not installed.
-        if self.last_error and not fallback_context:
+        if fallback_answer:
+            response = f"{fallback_answer}\n\n(Answered from your memory graph; no language model is available.)"
+        elif self.last_error and not fallback_context:
             reason = self.last_error.strip().splitlines()[0][:180]
             response = (
                 f"Local language model unavailable - {reason}\n\n"

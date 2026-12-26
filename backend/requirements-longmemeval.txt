@@ -1,0 +1,7 @@
+# LongMemEval evaluation (docs/LONGMEMEVAL.md).
+# The retrieval runner needs requirements-research.txt; its embedding-based
+# configurations also need requirements-semantic.txt. These packages are for
+# LongMemEval's QA judge in third_party/longmemeval.
+openai==1.59.6
+backoff
+tqdm
