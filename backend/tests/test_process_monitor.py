@@ -265,3 +265,18 @@ def test_sweep_returns_a_complete_frame(client):
     stages = {step["trace"]["stage"]: step["status"] for step in body["stages"] if step.get("trace")}
     assert stages["frame_captured"] == "ok"
     assert stages["memory"] in {"ok", "skipped"}
+
+
+def test_live_flag_reaches_the_capture_stage(client, db):
+    """The Monitor's 'capture my real screen' toggle sends live=true. The
+    capture must still succeed when no display exists (falling back to the
+    labelled synthetic frame), and the mode must say which one happened."""
+    step = client.post("/api/process/step", json={"stage": "frame_captured", "live": True}).json()
+    assert step["status"] == "ok"
+    assert step["frame"]["mode"] in {"live", "synthetic"}
+
+    sweep = client.post("/api/process/sweep?live=true").json()
+    capture = sweep["stages"][0]
+    assert capture["status"] == "ok"
+    assert capture["trace"]["data"]["mode"] in {"live", "synthetic"}
+    assert sweep["frame"]["screenshot_id"]
