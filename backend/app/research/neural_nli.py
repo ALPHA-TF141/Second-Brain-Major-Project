@@ -66,6 +66,9 @@ class NeuralNLIClassifier:
             tok_path = hf_hub_download(self.repo_id, "tokenizer.json", revision=self.revision)
 
             self._tokenizer = Tokenizer.from_file(tok_path)
+            # The model has 512 positions. Longer premise+hypothesis pairs must be cut,
+            # otherwise ONNX fails with a broadcast error on every long memory.
+            self._tokenizer.enable_truncation(max_length=512, strategy="longest_first")
 
             opts = ort.SessionOptions()
             opts.intra_op_num_threads = min(4, max(1, os.cpu_count() or 1))
