@@ -12,5 +12,6 @@
     "**/dist": true,
     "**/.venv": true,
     "**/memory_vault": true
-  }
+  },
+  "python.terminal.useEnvFile": true
 }
