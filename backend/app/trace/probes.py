@@ -132,14 +132,7 @@ def probe_ocr() -> dict:
 
     if tesseract["available"]:
         languages = tesseract.get("languages") or []
-        tamil = "tam" in languages or not languages
-        detail = f"Tesseract {tesseract['version']} ({' + '.join(languages[:4]) or 'eng'})"
-        if not tamil:
-            return _row("ocr", "OCR engine", DEGRADED,
-                        detail + " - Tamil data missing, English only",
-                        hint="Install tesseract-ocr-tam for eng+tam extraction",
-                        data={"engine": "tesseract", **tesseract,
-                              "fallback": "paddleocr" if paddle_installed else "rapidocr/onnx"})
+        detail = f"Tesseract {tesseract['version']} (English)"
         return _row("ocr", "OCR engine", OK, detail,
                     data={"engine": "tesseract", **tesseract,
                           "fallback": "paddleocr" if paddle_installed else "rapidocr/onnx"})
@@ -152,7 +145,7 @@ def probe_ocr() -> dict:
         if importlib.util.find_spec("rapidocr_onnxruntime") is not None:
             return _row("ocr", "OCR engine", DEGRADED,
                         "Tesseract binary missing; ONNX (RapidOCR) fallback available",
-                        hint="Install Tesseract for eng+tam language accuracy",
+                        hint="Install Tesseract for the best OCR accuracy",
                         data={"engine": "rapidocr-onnx", "tesseract": tesseract})
     except Exception:
         pass

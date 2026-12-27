@@ -69,7 +69,7 @@ OCR setup:
 
 ```text
 Install the Tesseract desktop app and add it to PATH.
-Install English and Tamil language data for best results.
+OCR reads English. The English data ships with Tesseract.
 Optional PaddleOCR fallback: pip install -r requirements-ocr-optional.txt
 ```
 
