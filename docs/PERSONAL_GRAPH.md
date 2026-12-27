@@ -140,6 +140,41 @@ faithfulness check), which were then fixed. The cases probe each mechanism, so a
 high score shows the implementation does what it is designed to do. It is not
 evidence of accuracy on real users.
 
+### Head-to-head with a newest-wins baseline
+
+`python backend/scripts/run_head_to_head.py` runs the same 70 questions (41 dev, 29
+held out) through four systems and reports paired statistics: exact McNemar tests
+on discordant questions, and 95% paired bootstrap intervals (10,000 resamples,
+seed 0). Results: `backend/personal_graph_head_to_head_results.json`.
+
+`latest_wins` is deterministic newest-wins supersession per (subject, relation,
+condition): no volatility horizons, no hedging, no conflict states. It is a
+stand-in for rule-based supersession, written for this comparison. It is **not** a
+reimplementation of any published system, and no published system was run here.
+
+| System | Dev (41) | Held out (29) | Pooled (70) |
+|---|---|---|---|
+| flat | 0.488 | 0.448 | 0.471 |
+| latest_wins | 0.854 | 0.897 | 0.871 |
+| consolidation_only | 0.902 | 0.931 | 0.914 |
+| full | **1.000** | **1.000** | **1.000** |
+
+Paired differences on the pooled 70 questions:
+
+| Comparison | Difference | 95% CI | Discordant (A only / B only) | McNemar p |
+|---|---|---|---|---|
+| full vs latest_wins | +0.129 | [0.057, 0.214] | 9 / 0 | 0.004 |
+| full vs consolidation_only | +0.086 | [0.029, 0.157] | 6 / 0 | 0.031 |
+| full vs flat | +0.529 | [0.414, 0.643] | 37 / 0 | <0.001 |
+| latest_wins vs flat | +0.400 | [0.286, 0.529] | 29 / 1 | <0.001 |
+
+The full-vs-latest_wins gap sits in two categories. On `contradiction`, latest_wins
+scores 0.0 on both splits and full 1.0. On `tentative` (hedged claims), latest_wins
+scores 0.0 on both splits, consolidation_only 1.0 and full 1.0. A newest-wins rule is wrong on these by construction, so the
+gap measures whether the mechanisms are present, not how often they matter in real
+use. The cases were written by the same author as the policy, so this is a test of
+designed behaviour, not an independent benchmark.
+
 ### LoCoMo
 
 10 conversations, 5,882 turns, 1,986 questions. Evidence recall@k over

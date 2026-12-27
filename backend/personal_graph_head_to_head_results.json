@@ -1,0 +1,401 @@
+{
+ "systems": [
+  "flat",
+  "latest_wins",
+  "consolidation_only",
+  "full"
+ ],
+ "bootstrap": 10000,
+ "seed": 0,
+ "splits": {
+  "dev": {
+   "cases": 37,
+   "accuracy": {
+    "flat": 0.4878,
+    "latest_wins": 0.8537,
+    "consolidation_only": 0.9024,
+    "full": 1.0
+   },
+   "stale_answer_rate": {
+    "flat": 0.2647,
+    "latest_wins": 0.0263,
+    "consolidation_only": 0.0,
+    "full": 0.0
+   },
+   "by_category": {
+    "flat": {
+     "abstention": 1.0,
+     "conditional": 1.0,
+     "contradiction": 0.0,
+     "correction": 0.0,
+     "corroboration": 0.0,
+     "delayed_update": 0.6667,
+     "event_time": 1.0,
+     "multi_value": 0.0,
+     "past_state": 0.4,
+     "recurring": 1.0,
+     "temporary": 1.0,
+     "tentative": 0.5,
+     "update": 0.0
+    },
+    "latest_wins": {
+     "abstention": 1.0,
+     "conditional": 1.0,
+     "contradiction": 0.0,
+     "correction": 1.0,
+     "corroboration": 1.0,
+     "delayed_update": 1.0,
+     "event_time": 1.0,
+     "multi_value": 1.0,
+     "past_state": 1.0,
+     "recurring": 1.0,
+     "temporary": 1.0,
+     "tentative": 0.0,
+     "update": 1.0
+    },
+    "consolidation_only": {
+     "abstention": 1.0,
+     "conditional": 1.0,
+     "contradiction": 0.0,
+     "correction": 1.0,
+     "corroboration": 1.0,
+     "delayed_update": 1.0,
+     "event_time": 1.0,
+     "multi_value": 1.0,
+     "past_state": 1.0,
+     "recurring": 1.0,
+     "temporary": 1.0,
+     "tentative": 1.0,
+     "update": 1.0
+    },
+    "full": {
+     "abstention": 1.0,
+     "conditional": 1.0,
+     "contradiction": 1.0,
+     "correction": 1.0,
+     "corroboration": 1.0,
+     "delayed_update": 1.0,
+     "event_time": 1.0,
+     "multi_value": 1.0,
+     "past_state": 1.0,
+     "recurring": 1.0,
+     "temporary": 1.0,
+     "tentative": 1.0,
+     "update": 1.0
+    }
+   },
+   "pairs": {
+    "full vs latest_wins": {
+     "questions": 41,
+     "accuracy_a": 1.0,
+     "accuracy_b": 0.8537,
+     "difference": 0.1463,
+     "ci95": [
+      0.0488,
+      0.2683
+     ],
+     "a_only_correct": 6,
+     "b_only_correct": 0,
+     "mcnemar_p": 0.03125
+    },
+    "full vs consolidation_only": {
+     "questions": 41,
+     "accuracy_a": 1.0,
+     "accuracy_b": 0.9024,
+     "difference": 0.0976,
+     "ci95": [
+      0.0244,
+      0.1951
+     ],
+     "a_only_correct": 4,
+     "b_only_correct": 0,
+     "mcnemar_p": 0.125
+    },
+    "full vs flat": {
+     "questions": 41,
+     "accuracy_a": 1.0,
+     "accuracy_b": 0.4878,
+     "difference": 0.5122,
+     "ci95": [
+      0.3659,
+      0.6585
+     ],
+     "a_only_correct": 21,
+     "b_only_correct": 0,
+     "mcnemar_p": 1e-06
+    },
+    "latest_wins vs flat": {
+     "questions": 41,
+     "accuracy_a": 0.8537,
+     "accuracy_b": 0.4878,
+     "difference": 0.3659,
+     "ci95": [
+      0.1951,
+      0.5366
+     ],
+     "a_only_correct": 16,
+     "b_only_correct": 1,
+     "mcnemar_p": 0.000275
+    }
+   }
+  },
+  "holdout": {
+   "cases": 26,
+   "accuracy": {
+    "flat": 0.4483,
+    "latest_wins": 0.8966,
+    "consolidation_only": 0.931,
+    "full": 1.0
+   },
+   "stale_answer_rate": {
+    "flat": 0.3333,
+    "latest_wins": 0.0,
+    "consolidation_only": 0.0,
+    "full": 0.0
+   },
+   "by_category": {
+    "flat": {
+     "abstention": 1.0,
+     "conditional": 1.0,
+     "contradiction": 0.0,
+     "correction": 0.0,
+     "delayed_update": 1.0,
+     "event_time": 0.0,
+     "multi_value": 0.5,
+     "past_state": 0.5,
+     "recurring": 0.0,
+     "temporary": 0.5,
+     "tentative": 0.0,
+     "update": 0.4
+    },
+    "latest_wins": {
+     "abstention": 1.0,
+     "conditional": 1.0,
+     "contradiction": 0.0,
+     "correction": 1.0,
+     "delayed_update": 1.0,
+     "event_time": 1.0,
+     "multi_value": 1.0,
+     "past_state": 1.0,
+     "recurring": 1.0,
+     "temporary": 1.0,
+     "tentative": 0.0,
+     "update": 1.0
+    },
+    "consolidation_only": {
+     "abstention": 1.0,
+     "conditional": 1.0,
+     "contradiction": 0.0,
+     "correction": 1.0,
+     "delayed_update": 1.0,
+     "event_time": 1.0,
+     "multi_value": 1.0,
+     "past_state": 1.0,
+     "recurring": 1.0,
+     "temporary": 1.0,
+     "tentative": 1.0,
+     "update": 1.0
+    },
+    "full": {
+     "abstention": 1.0,
+     "conditional": 1.0,
+     "contradiction": 1.0,
+     "correction": 1.0,
+     "delayed_update": 1.0,
+     "event_time": 1.0,
+     "multi_value": 1.0,
+     "past_state": 1.0,
+     "recurring": 1.0,
+     "temporary": 1.0,
+     "tentative": 1.0,
+     "update": 1.0
+    }
+   },
+   "pairs": {
+    "full vs latest_wins": {
+     "questions": 29,
+     "accuracy_a": 1.0,
+     "accuracy_b": 0.8966,
+     "difference": 0.1034,
+     "ci95": [
+      0.0,
+      0.2069
+     ],
+     "a_only_correct": 3,
+     "b_only_correct": 0,
+     "mcnemar_p": 0.25
+    },
+    "full vs consolidation_only": {
+     "questions": 29,
+     "accuracy_a": 1.0,
+     "accuracy_b": 0.931,
+     "difference": 0.069,
+     "ci95": [
+      0.0,
+      0.1724
+     ],
+     "a_only_correct": 2,
+     "b_only_correct": 0,
+     "mcnemar_p": 0.5
+    },
+    "full vs flat": {
+     "questions": 29,
+     "accuracy_a": 1.0,
+     "accuracy_b": 0.4483,
+     "difference": 0.5517,
+     "ci95": [
+      0.3793,
+      0.7241
+     ],
+     "a_only_correct": 16,
+     "b_only_correct": 0,
+     "mcnemar_p": 3.1e-05
+    },
+    "latest_wins vs flat": {
+     "questions": 29,
+     "accuracy_a": 0.8966,
+     "accuracy_b": 0.4483,
+     "difference": 0.4483,
+     "ci95": [
+      0.2759,
+      0.6207
+     ],
+     "a_only_correct": 13,
+     "b_only_correct": 0,
+     "mcnemar_p": 0.000244
+    }
+   }
+  }
+ },
+ "pooled": {
+  "cases": 63,
+  "accuracy": {
+   "flat": 0.4714,
+   "latest_wins": 0.8714,
+   "consolidation_only": 0.9143,
+   "full": 1.0
+  },
+  "stale_answer_rate": {
+   "flat": 0.2931,
+   "latest_wins": 0.0159,
+   "consolidation_only": 0.0,
+   "full": 0.0
+  },
+  "by_category": {
+   "flat": {
+    "abstention": 1.0,
+    "conditional": 1.0,
+    "contradiction": 0.0,
+    "correction": 0.0,
+    "corroboration": 0.0,
+    "delayed_update": 0.8,
+    "event_time": 0.6,
+    "multi_value": 0.2,
+    "past_state": 0.4444,
+    "recurring": 0.6667,
+    "temporary": 0.75,
+    "tentative": 0.3333,
+    "update": 0.2
+   },
+   "latest_wins": {
+    "abstention": 1.0,
+    "conditional": 1.0,
+    "contradiction": 0.0,
+    "correction": 1.0,
+    "corroboration": 1.0,
+    "delayed_update": 1.0,
+    "event_time": 1.0,
+    "multi_value": 1.0,
+    "past_state": 1.0,
+    "recurring": 1.0,
+    "temporary": 1.0,
+    "tentative": 0.0,
+    "update": 1.0
+   },
+   "consolidation_only": {
+    "abstention": 1.0,
+    "conditional": 1.0,
+    "contradiction": 0.0,
+    "correction": 1.0,
+    "corroboration": 1.0,
+    "delayed_update": 1.0,
+    "event_time": 1.0,
+    "multi_value": 1.0,
+    "past_state": 1.0,
+    "recurring": 1.0,
+    "temporary": 1.0,
+    "tentative": 1.0,
+    "update": 1.0
+   },
+   "full": {
+    "abstention": 1.0,
+    "conditional": 1.0,
+    "contradiction": 1.0,
+    "correction": 1.0,
+    "corroboration": 1.0,
+    "delayed_update": 1.0,
+    "event_time": 1.0,
+    "multi_value": 1.0,
+    "past_state": 1.0,
+    "recurring": 1.0,
+    "temporary": 1.0,
+    "tentative": 1.0,
+    "update": 1.0
+   }
+  },
+  "pairs": {
+   "full vs latest_wins": {
+    "questions": 70,
+    "accuracy_a": 1.0,
+    "accuracy_b": 0.8714,
+    "difference": 0.1286,
+    "ci95": [
+     0.0571,
+     0.2143
+    ],
+    "a_only_correct": 9,
+    "b_only_correct": 0,
+    "mcnemar_p": 0.003906
+   },
+   "full vs consolidation_only": {
+    "questions": 70,
+    "accuracy_a": 1.0,
+    "accuracy_b": 0.9143,
+    "difference": 0.0857,
+    "ci95": [
+     0.0286,
+     0.1571
+    ],
+    "a_only_correct": 6,
+    "b_only_correct": 0,
+    "mcnemar_p": 0.03125
+   },
+   "full vs flat": {
+    "questions": 70,
+    "accuracy_a": 1.0,
+    "accuracy_b": 0.4714,
+    "difference": 0.5286,
+    "ci95": [
+     0.4143,
+     0.6429
+    ],
+    "a_only_correct": 37,
+    "b_only_correct": 0,
+    "mcnemar_p": 0.0
+   },
+   "latest_wins vs flat": {
+    "questions": 70,
+    "accuracy_a": 0.8714,
+    "accuracy_b": 0.4714,
+    "difference": 0.4,
+    "ci95": [
+     0.2857,
+     0.5286
+    ],
+    "a_only_correct": 29,
+    "b_only_correct": 1,
+    "mcnemar_p": 0.0
+   }
+  }
+ }
+}
