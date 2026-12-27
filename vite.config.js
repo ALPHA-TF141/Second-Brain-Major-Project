@@ -15,7 +15,9 @@ export default defineConfig(({ mode }) => {
       host: '0.0.0.0',
       port: 5173,
       strictPort: true,
-      allowedHosts: ['localhost', ...PREVIEW_HOSTS],
+      // true: accept any Host header, so a phone on the same Wi-Fi can open
+      // http://<this-PC-IP>:5173. The dev proxy only forwards to the local backend.
+      allowedHosts: true,
       proxy: {
         '/api': { target: env.SECONDBRAIN_BACKEND_TARGET || 'http://127.0.0.1:8000', changeOrigin: true },
         '/ws': { target: env.SECONDBRAIN_BACKEND_TARGET || 'http://127.0.0.1:8000', ws: true },

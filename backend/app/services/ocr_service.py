@@ -106,7 +106,7 @@ class OCRProcessor:
             app_source = self._latest_app_source(db, screenshot.session_id)
             ocr_started = time.perf_counter()
             prepared = self.preprocessor.prepare_for_ocr(screenshot.file_path)
-            result = self.engine.extract_text(prepared, language="eng+tam", original_path=screenshot.file_path)
+            result = self.engine.extract_text(prepared, language="eng", original_path=screenshot.file_path)
             clean_text = self.cleaner.clean(result["text"])
             quality = self.metadata.quality_score(clean_text)
 

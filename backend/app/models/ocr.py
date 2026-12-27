@@ -16,7 +16,7 @@ class ExtractedText(Base):
     source_type = Column(String(80), default="screen")
     raw_text = Column(Text, default="")
     clean_text = Column(Text, default="")
-    language = Column(String(80), default="eng+tam")
+    language = Column(String(80), default="eng")
     created_at = Column(DateTime, default=datetime.utcnow)
 
     chunks = relationship("SemanticChunk", back_populates="extracted_text")
@@ -57,7 +57,7 @@ class OCRMetadata(Base):
     session_id = Column(Integer, ForeignKey("memory_sessions.id"), nullable=False)
     engine = Column(String(80), default="tesseract")
     status = Column(String(80), default="queued")
-    language = Column(String(80), default="eng+tam")
+    language = Column(String(80), default="eng")
     quality_score = Column(Integer, default=0)
     error_message = Column(Text, default="")
     processed_at = Column(DateTime, default=datetime.utcnow)

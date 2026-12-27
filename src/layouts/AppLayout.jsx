@@ -11,6 +11,7 @@ import {
   CheckSquare,
   ChevronLeft,
   ChevronRight,
+  Menu,
   Clock,
   Cpu,
   Folder,
@@ -35,6 +36,9 @@ export default function AppLayout() {
   const location = useLocation();
   const isResearch = location.pathname === '/' || location.pathname === '/research';
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  // On phones the navigation is a drawer that opens over the page.
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  useEffect(() => { setIsMobileNavOpen(false); }, [location.pathname]);
   const lastNotified = useRef(null);
   const lastWakedAt = useRef(null);
   const lastSpokenAt = useRef(null);
@@ -181,18 +185,29 @@ export default function AppLayout() {
   ];
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#070a13] text-slate-100 font-sans select-none relative">
+    <div
+      className="flex h-screen w-screen flex-col overflow-hidden bg-[#070a13] text-slate-100 font-sans select-none relative"
+      style={{ height: '100dvh' }}
+    >
       {/* ================= TOP STARK HUD HEADER ================= */}
       <header className="drag-region flex h-10 w-full shrink-0 items-center justify-between border-b border-cyan-500/20 bg-gradient-to-r from-slate-950 via-[#0a0f24] to-slate-950 px-3 text-xs backdrop-blur-2xl z-40">
         {/* Left: Stark AI OS Identity */}
-        <div className="flex items-center gap-2.5 -webkit-app-region-no-drag">
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-cyan-400/15 border border-cyan-400/50 text-cyan-300 shadow-[0_0_12px_rgba(56,189,248,0.5)]">
+        <div className="flex min-w-0 items-center gap-2.5 -webkit-app-region-no-drag">
+          <button
+            type="button"
+            onClick={() => setIsMobileNavOpen(true)}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-300 hover:bg-white/10 md:hidden"
+            aria-label="Open navigation"
+          >
+            <Menu size={16} />
+          </button>
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cyan-400/15 border border-cyan-400/50 text-cyan-300 shadow-[0_0_12px_rgba(56,189,248,0.5)]">
             <Cpu size={12} className="animate-pulse" />
           </div>
-          <span className="font-mono text-[11px] font-bold tracking-widest text-cyan-300 uppercase">
-            SECONDBRAIN // RESEARCH WORKSPACE
+          <span className="truncate font-mono text-[11px] font-bold tracking-widest text-cyan-300 uppercase">
+            SECONDBRAIN<span className="hidden sm:inline"> // RESEARCH WORKSPACE</span>
           </span>
-          <span className="rounded bg-cyan-500/15 border border-cyan-400/30 px-1.5 py-0.2 text-[9px] font-mono text-cyan-300 font-semibold uppercase">
+          <span className="hidden rounded bg-cyan-500/15 border border-cyan-400/30 px-1.5 py-0.2 text-[9px] font-mono text-cyan-300 font-semibold uppercase md:inline-block">
             OBSERVATORY
           </span>
         </div>
@@ -200,13 +215,13 @@ export default function AppLayout() {
         {/* Right: Immanuel Profile & Window Controls */}
         <div className="flex items-center gap-2 -webkit-app-region-no-drag">
           
-          <div className="flex items-center gap-1.5 rounded-lg border border-white/5 bg-white/5 px-2.5 py-0.5 text-[11px] font-mono text-slate-300">
+          <div className="hidden items-center gap-1.5 rounded-lg border border-white/5 bg-white/5 px-2.5 py-0.5 text-[11px] font-mono text-slate-300 sm:flex">
             <span className="text-cyan-400 font-bold uppercase">{username || 'IMMANUEL'}</span>
             <span className="text-slate-600">/</span>
             <span className="text-[10px] text-emerald-400 font-bold">OPERATOR</span>
           </div>
 
-          <div className="flex items-center border-l border-white/10 pl-1.5">
+          <div className="hidden items-center border-l border-white/10 pl-1.5 md:flex">
             <button
               type="button"
               onClick={minimize}
@@ -239,9 +254,9 @@ export default function AppLayout() {
       <div className="flex flex-1 min-h-0 min-w-0 overflow-hidden relative">
         {/* Left Persistent Navigation Rail (All 15 Working Tabs Visible) */}
         <aside
-          className={`flex flex-col justify-between border-r border-cyan-500/15 bg-slate-950/85 backdrop-blur-2xl transition-all duration-200 z-30 select-none ${
-            isSidebarCollapsed ? 'w-14' : 'w-56'
-          }`}
+          className={`fixed inset-y-10 left-0 z-50 flex w-64 flex-col justify-between border-r border-cyan-500/15 bg-slate-950 backdrop-blur-2xl transition-transform duration-200 select-none md:static md:inset-auto md:z-30 md:translate-x-0 md:bg-slate-950/85 md:transition-all ${
+            isMobileNavOpen ? 'translate-x-0' : '-translate-x-full'
+          } ${isSidebarCollapsed ? 'md:w-14' : 'md:w-56'}`}
         >
           {/* Top Header inside Sidebar */}
           <div className="flex flex-col min-h-0 flex-1">
@@ -257,7 +272,7 @@ export default function AppLayout() {
               <button
                 type="button"
                 onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-                className={`p-1 text-slate-400 hover:text-white hover:bg-white/10 rounded transition ${
+                className={`hidden p-1 text-slate-400 hover:text-white hover:bg-white/10 rounded transition md:block ${
                   isSidebarCollapsed ? 'mx-auto' : ''
                 }`}
                 title={isSidebarCollapsed ? 'Expand Navigation' : 'Collapse Navigation'}
@@ -318,6 +333,15 @@ export default function AppLayout() {
             )}
           </div>
         </aside>
+
+        {isMobileNavOpen && (
+          <button
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => setIsMobileNavOpen(false)}
+            className="fixed inset-x-0 bottom-0 top-10 z-40 bg-black/60 md:hidden"
+          />
+        )}
 
         {/* Main Application Viewport */}
         <div className="relative flex flex-1 flex-col min-h-0 min-w-0 overflow-hidden bg-[#070a13]">

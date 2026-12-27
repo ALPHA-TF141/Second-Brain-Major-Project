@@ -230,7 +230,7 @@ class ScreenPipelineInspector:
             from app.preprocessing.image_preprocessor import ImagePreprocessor
 
             prepared = ImagePreprocessor().prepare_for_ocr(screenshot.file_path)
-            result = OCREngine().extract_text(prepared, language="eng+tam", original_path=screenshot.file_path)
+            result = OCREngine().extract_text(prepared, language="eng", original_path=screenshot.file_path)
             clean_text = TextCleaner().clean(result["text"])
             quality = MetadataExtractor().quality_score(clean_text)
         except Exception as exc:
@@ -312,7 +312,7 @@ class ScreenPipelineInspector:
                     screenshot_id=screenshot.id, session_id=screenshot.session_id,
                     app_source="unknown", source_type="screen",
                     raw_text=frame.text, clean_text=frame.text,
-                    language=frame.language or "eng+tam",
+                    language=frame.language or "eng",
                 )
                 db.add(existing)
                 db.flush()
@@ -331,7 +331,7 @@ class ScreenPipelineInspector:
                 db.add(OCRMetadata(
                     screenshot_id=screenshot.id, session_id=screenshot.session_id,
                     engine=frame.engine or "unknown", status="completed",
-                    language=frame.language or "eng+tam",
+                    language=frame.language or "eng",
                     quality_score=int(frame.extra.get("quality") or 0),
                 ))
             db.commit()

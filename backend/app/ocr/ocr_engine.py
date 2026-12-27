@@ -111,6 +111,13 @@ def _configure_tesseract():
 _configure_tesseract()
 
 
+def english_only(language: str | None) -> str:
+    """OCR is English-only. Any Tamil code in an old setting or a stored frame is dropped."""
+    parts = [part.strip() for part in (language or "").split("+")]
+    kept = [part for part in parts if part and part.lower() not in {"tam", "tamil"}]
+    return "+".join(kept) or "eng"
+
+
 class OCREngine:
     """Tesseract first, then optional native fallbacks, then nothing.
 
@@ -127,7 +134,8 @@ class OCREngine:
         self._rapid = None
         self._rapid_failed = False
 
-    def extract_text(self, prepared_image, language: str = "eng+tam", original_path: str = ""):
+    def extract_text(self, prepared_image, language: str = "eng", original_path: str = ""):
+        language = english_only(language)
         tesseract_text = self._run_tesseract(prepared_image, language)
         if tesseract_text.strip():
             return {"engine": "tesseract", "text": tesseract_text, "language": language}
@@ -150,16 +158,8 @@ class OCREngine:
         try:
             import pytesseract
 
-            config = "--psm 6"
-            return pytesseract.image_to_string(prepared_image, lang=language, config=config)
+            return pytesseract.image_to_string(prepared_image, lang=language, config="--psm 6")
         except Exception:
-            if language != "eng":
-                try:
-                    import pytesseract
-
-                    return pytesseract.image_to_string(prepared_image, lang="eng", config="--psm 6")
-                except Exception:
-                    return ""
             return ""
 
     def _run_rapid(self, prepared_image, original_path: str = ""):
