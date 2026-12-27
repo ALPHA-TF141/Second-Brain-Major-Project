@@ -51,6 +51,10 @@ POLICIES: Dict[str, Policy] = {
     "consolidation_only": Policy(conflicts=False),
     "conflict_only": Policy(consolidate=False, adaptive=False),
     "full": Policy(),
+    # Deterministic newest-wins supersession per (subject, relation, condition):
+    # no volatility horizons, no hedging, no conflict states. A stand-in for
+    # rule-based supersession systems; not a reimplementation of any one of them.
+    "latest_wins": Policy(adaptive=False, conflicts=False),
 }
 
 MULTI_VALUED = ("likes", "hobby", "plays", "allergy", "avoiding", "uses", "event", "routine", "pet:")
