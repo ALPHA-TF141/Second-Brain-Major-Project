@@ -1,5 +1,7 @@
 # Draft audit: claims vs. artefacts
 
+> Findings below were applied to `docs/ICAD2027_Second_Brain.typ` (and its PDF). See `docs/ICAD2027_SUBMISSION_CHECKLIST.md`.
+
 Audit of `docs/IEEE_Paper_Second_Brain_Edited.typ` (the draft whose title is
 *An Adaptive Temporal Personal Knowledge Graph with Memory Consolidation and
 Contradiction-Aware Retrieval-Augmented Generation*). Line numbers refer to that file.
