@@ -113,6 +113,56 @@ All five benchmark runners (`run_bench.py`, `run_multi_user_bench.py`,
 your live `second_brain.db`. Point them at a specific database with
 `DATABASE_URL='sqlite:///./data/bench.db'` if you want a persistent one.
 
+## Results
+
+Numbers below are read from the committed JSON artefacts by `backend/scripts/results_table.py`. In a clean sandbox re-run (rule-based graph extractor, because the spaCy model could not be installed), the ablation, multi-user and statistics artefacts reproduce exactly, and the core benchmark reproduces on every per-question retrieval metric; its graph-size diagnostics differ (`docs/BASELINE.md`). Synthetic corpora of 11 and 30 queries: read them as a check of the design, not as evidence about real users.
+
+<!-- RESULTS:START -->
+### Core benchmark (PersonalBrain-Bench v1, 11 queries, 9 answerable, k = 5)
+
+Command: `python backend/scripts/run_bench.py`  ·  artefact: `backend/benchmark_results.json`
+
+| Pipeline | Hit@5 | MRR | Stale@1 | Leak | Duplicate |
+|---|---|---|---|---|---|
+| Vanilla dense | 1.000 | 0.8333 | 0.364 | 0.022 | 0.022 |
+| Hybrid | 1.000 | 0.9444 | 0.182 | 0.022 | 0.022 |
+| Graph-augmented | 1.000 | 0.9444 | 0.182 | 0.022 | 0.022 |
+| Adaptive (proposed) | 1.000 | 1.0000 | 0.000 | 0.000 | 0.000 |
+
+### Multi-user benchmark (PersonalBrain-Bench v2, 5 personas, 30 queries)
+
+Command: `python backend/scripts/run_multi_user_bench.py` and `python backend/scripts/run_stats.py`  ·  artefacts: `backend/benchmark_multi_user_results.json`, `backend/stats_results.json`
+
+| Pipeline | Hit@5 | MRR | Stale@1 | Leak | Wilcoxon p (stale, vs adaptive) |
+|---|---|---|---|---|---|
+| Vanilla dense | 1.000 | 0.880 | 0.333 | 0.062 | 0.0047 |
+| Hybrid | 1.000 | 0.940 | 0.233 | 0.045 | 0.0253 |
+| Graph-augmented | 1.000 | 0.940 | 0.233 | 0.045 | 0.0253 |
+| Adaptive (proposed) | 1.000 | 0.960 | 0.067 | 0.000 | baseline |
+
+Persona-level 95% cluster bootstrap for the adaptive pipeline minus the baseline (30 queries from 5 personas; the queries are not independent):
+
+| Comparison | Δ MRR [95% CI] | Δ Stale@1 [95% CI] |
+|---|---|---|
+| vs vanilla | 0.080 [0.02, 0.1333] | -0.240 [-0.32, -0.15] |
+| vs hybrid | 0.020 [0.0, 0.06] | -0.200 [-0.28, -0.1333] |
+
+### Cumulative ablation (hybrid with one mechanism added per row)
+
+Command: `python backend/scripts/run_ablation.py`  ·  artefact: `backend/ablation_results.json`
+
+| Configuration (cumulative) | MRR | Stale@1 | Staleness | Duplicate | Leak |
+|---|---|---|---|---|---|
+| hybrid (layer off) | 0.9444 | 0.182 | 0.087 | 0.022 | 0.022 |
+| +temporal | 1.0000 | 0.091 | 0.087 | 0.022 | 0.022 |
+| +contradiction | 1.0000 | 0.091 | 0.087 | 0.022 | 0.043 |
+| +consolidation | 1.0000 | 0.091 | 0.093 | 0.000 | 0.046 |
+| +forgetting | 1.0000 | 0.000 | 0.070 | 0.000 | 0.000 |
+| +importance (full) | 1.0000 | 0.000 | 0.070 | 0.000 | 0.000 |
+
+Latency is machine-dependent and omitted. Personal-memory cases, LoCoMo and LongMemEval are in [docs/PERSONAL_GRAPH.md](docs/PERSONAL_GRAPH.md). Answer accuracy was not measured: no language model was run.
+<!-- RESULTS:END -->
+
 ## Personal knowledge graph
 
 The **Memory Graph** page (`/#/memory-graph`) shows what the assistant believes
