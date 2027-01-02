@@ -1,0 +1,227 @@
+\documentclass[conference,10pt]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+
+\begin{document}
+
+\title{Retrieval-Level Validity for Personal Memory:\\Stale, Duplicate and Removed Content in Personal Retrieval-Augmented Generation}
+
+% Double-blind review: no author names, affiliations, or acknowledgements.
+\author{\IEEEauthorblockN{Anonymous Author(s)}
+\IEEEauthorblockA{Withheld for double-blind review}}
+
+\maketitle
+
+\begin{abstract}
+Retrieval-augmented generation over a personal knowledge store can fail in a way that general RAG evaluation does not capture. The store holds contradictory statements, expired facts, near-duplicate captures and content the user has asked to remove, and standard retrieval treats all of it as current evidence. Each retrieved passage can remain faithful to its source while the generated answer is wrong. We describe a deterministic personal-memory layer with validity-interval supersession, conflict-aware rank damping, near-duplicate consolidation and retrieval-level forgetting. We evaluate it on a synthetic personal corpus and on a five-persona suite of 30 questions. Hit@5 is 1.000 for every system, so recall does not separate them. On rank-sensitive and staleness metrics the full pipeline reaches MRR 1.000 on the core corpus and 0.960 across personas, against 0.833--0.880 for vanilla dense retrieval and 0.940--0.944 for hybrid and graph-augmented retrieval. Its rate of leading with superseded content falls from 0.364 to 0.000 on the core corpus and from 0.333 to 0.067 across personas (Wilcoxon $p = 0.005$ against vanilla; the persona-level bootstrap interval against hybrid excludes zero). On 70 self-authored personal-memory questions, a newest-wins baseline scores 0.871 and the full policy 1.000. The reported evaluation uses a deterministic TF-IDF dense backend and no language model. The neural NLI model was not run. The cases are self-authored, and no published memory system was compared. The results do not show that the system outperforms published systems.
+\end{abstract}
+
+\begin{IEEEkeywords}
+personal knowledge management, retrieval-augmented generation, temporal knowledge graphs, contradiction resolution, memory consolidation, retrieval-level forgetting
+\end{IEEEkeywords}
+
+\section{Introduction}
+Large language models augmented with retrieval over a user's own documents have become a common architecture for personal assistants. Retrieval is usually evaluated on general corpora, where documents are assumed to be mutually consistent, immutable and equally current. A personal knowledge store violates each assumption. The user changes their mind, a deadline moves, the same page is captured three times, and a note is deleted.
+
+Suppose a user wrote in January that they were learning Python, and in September that they were now focusing on Java. Both statements remain in the store. A conventional retriever returns whichever has higher lexical or vector similarity to ``what am I working on?'' If that is the January note, the assistant answers confidently and wrongly. Every retrieved passage is faithful to its source, so faithfulness metrics cannot detect the error.
+
+This paper asks whether retrieval-time enforcement of temporal validity, contradiction status, duplication and explicit removal improves the evidence a personal RAG system leads with, in a way that recall-oriented metrics cannot see. Four hypotheses follow. H1: recall-oriented metrics saturate on a personal corpus. H2: rank-sensitive and staleness metrics separate the pipelines. H3: each effect is attributable to one mechanism. H4: the conflict detector separates contradictory from consistent annotated pairs, with only held-out pairs giving an out-of-sample estimate.
+
+The contribution is the integration and five mechanisms: an auditable eight-term scoring model with persisted components; supersession that closes facts instead of deleting them; rank damping instead of removal for conflicts; forgetting enforced on five retrieval surfaces with reversible restoration; and a benchmark designed to expose these failures. Hybrid fusion, graph re-ranking, NLI and dependency parsing are adopted from prior work and cited as such.
+
+\section{Related Work}
+\textbf{Retrieval.} RAG grounds generation in retrieved evidence \cite{lewis2020rag,gao2023survey}. Dense passage retrieval \cite{karpukhin2020dpr} and probabilistic lexical ranking \cite{robertson2009bm25} are the two signals that hybrid retrieval fuses, and comparative work characterises the vector stores behind them \cite{bruch2024vector}. We use hybrid retrieval as a baseline. On this corpus it is the strongest of our three baselines and still leads with superseded content at rank one in 18.2\% of queries.
+
+\textbf{Graphs and temporal knowledge.} Graph RAG supports multi-hop questions that flat retrieval cannot answer \cite{edge2024graphrag,peng2024graphrag}, and knowledge graphs are surveyed in \cite{hogan2021kg}. Temporal knowledge-graph completion models validity intervals over evolving facts \cite{cai2023tkg}. We use a graph-augmented pipeline as an explicit baseline, and we treat interval validity as prior art rather than as our contribution.
+
+\textbf{Agent memory and removal.} Surveys identify memory as a core component of LLM agents \cite{wang2024agents,zhang2024memory}, and lifelong learning extends this to agents \cite{zheng2026lifelong}. These works establish that persistence matters but not what to do when persisted memories disagree. Machine unlearning removes training influence from model parameters \cite{bourtoule2021unlearning}. Removal from a retrieval store is distinct, because an item can survive deletion in a vector index, a full-text index or a derived graph. We therefore say \emph{retrieval-level forgetting} and make no claim about parameter-level unlearning.
+
+\textbf{Contradictions and hallucination.} Hallucination work verifies generated claims against retrieved evidence \cite{asai2024selfrag,yan2024crag,ko2024rerag,ji2025certainty}. That is orthogonal to our setting, where the retrieved evidence is itself outdated or mutually contradictory, so verification against that set would confirm the error.
+
+\section{System and Method}
+The research layer is additive. It annotates existing memories through separate tables keyed by memory identifier and does not modify capture. Each component can be disabled, so the system degrades to a conventional RAG assistant. This makes the ablation in Section~V-C possible. Processing runs through capture, normalisation (chunking, content hash, dedup key), adaptive scoring, temporal extraction and supersession, conflict detection and damping, consolidation, switchable retrieval, and generation.
+
+\subsection{Adaptive memory scoring}
+Each memory receives an importance score built from explicit positive and negative terms:
+\begin{equation}
+M = w_1R + w_2F + w_3T + w_4G + w_5U + w_6P - w_7D - w_8C,
+\end{equation}
+where $R$ is relevance, $F$ recurrence frequency, $T$ recency with exponential decay, $G$ graph connectivity, $U$ explicit user confirmation, $P$ predicted future utility, $D$ a redundancy penalty and $C$ a contradiction penalty. Each term lies in $[0,1]$. In weight version v1, $(w_1,\ldots,w_8)=(0.30,0.08,0.22,0.15,0.15,0.10,0.18,0.25)$. Weights are versioned and stored, and all components are persisted with the total, so a score is auditable. Recency uses a half-life of 45 days.
+
+\subsection{Temporal knowledge graph and extraction}
+Facts are stored as (subject, predicate, object) triples with a validity interval. A null end time means the fact is currently true. When a new stateful fact shares its subject and predicate with an open fact but has a different object, the older fact is closed and linked to its successor. It is not deleted, so the assistant can answer both ``what am I working on?'' and ``what did I used to work on?'' Predicates are canonicalised into state classes before supersession runs. Without this, ``I am learning Python'' and ``I am now focusing on Java'' receive different predicates, neither supersedes the other, and both appear current. The core results use spaCy dependency parsing for extraction.
+
+\subsection{Conflicts and NLI}
+Three conflict classes are detected: temporal, negation and value change. Value-change conflicts cover pairs with the same topic and different dated or numeric values, which negation rules do not catch. The detector also includes an ONNX-quantised cross-encoder NLI classifier (DistilBERT-MNLI, INT8). The code decides on the \emph{minimum} of the two premise orders' $P(\mathrm{contradiction})$, requiring at least $0.55$, and reports the \emph{maximum} as severity. When the model is absent, a rule-only fallback scores severity $0.55 + 0.45\times J$, where $J$ is the token Jaccard overlap, and only for a one-sided explicit negation over a pair whose token Jaccard overlap is at least 0.40. \textbf{The NLI model was not run in any reported experiment}: its file is not in the artefact set, and the stored detector run does not record whether it loaded. Resolution assigns a rank multiplier, $1 - 0.7s$ bounded to $[0.3, 1.0]$, instead of removing the memory. Deletion would fix stale answers but destroy historical queries.
+
+\subsection{Consolidation and forgetting}
+Near-duplicates are clustered by cosine similarity over hashed term-frequency vectors. A canonical representative is elected by importance, then length, and every merged identifier is kept for provenance. The threshold is $0.78$, chosen during development; no separate calibration study is reported. A retrieval-time deduplication pass applies the same test within one query's results.
+
+Removing a row does not remove content from retrieval, because the full-text index, the vector, the graph nodes and the extracted temporal facts are independent surfaces. Forgetting tombstones the memory and enforces exclusion on five surfaces: search index, vector store, graph nodes and edges, temporal facts, and derived scores and conflicts. Restoration re-indexes and re-admits the memory.
+
+Knowledge-gap detection is implemented. Its only evaluation is one non-answerable question, which is excluded from the reported metrics.
+
+\section{Experimental Setup}
+\textbf{Corpus.} The benchmark (PB-Bench) contains 15 synthetic memories across email, notes, code, web captures and screen text, with timestamps spread over 240 days. The corpus embeds a superseded state pair, a moved deadline (15 October to 30 September), a three-member near-duplicate cluster, a multi-hop chain, a sensitive note later forgotten, and a repeated unexplained concept. Ingestion detects 2 conflicts. Of 11 questions, 9 are answerable and 2 test removal and gap detection. \textbf{Multi-user suite:} five synthetic professional personas (software engineering, machine-learning research, product operations, university academics, health informatics) with 30 queries.
+
+\textbf{Systems.} Vanilla is dense-only retrieval. Hybrid fuses dense and lexical results. Graph adds knowledge-graph connectivity re-ranking. Adaptive is the proposed pipeline, which adds forgetting exclusion, temporal damping, conflict damping, importance weighting and consolidation deduplication. All four share candidate generation and differ only after retrieval.
+
+\textbf{Metrics.} Hit@k and MRR are computed over answerable questions only. Abstention and removal questions have no gold memory by construction, so including them would depress every system equally. We report stale@1, the fraction of queries whose top result is superseded or forbidden; forgotten leak rate; and duplicate rate.
+
+\textbf{Reproducibility and scope.} All core figures use $k = 5$, a deterministic TF-IDF dense backend and corpus-scoped candidate generation. \textbf{The reported evaluation uses TF-IDF only}; the architecture also supports a Sentence-BERT-style embedding \cite{reimers2019sbert}, which was not evaluated. The core results require the spaCy English model (\texttt{en\_core\_web\_sm}), and the stored artefacts record spaCy as the extractor. That model was not available when we prepared this paper, so the core and conflict runs were not re-executed here.
+
+\section{Results}
+\subsection{Core corpus}
+\begin{table}[htbp]
+\caption{Core-corpus retrieval quality (k = 5, 9 answerable questions)}
+\label{tab:core}
+\centering
+\begin{tabular}{lccccc}
+\hline
+System & Hit@5 & MRR & Stale@1 & Leak & Dup.\\
+\hline
+Vanilla dense & 1.000 & 0.833 & 0.364 & 0.022 & 0.022\\
+Hybrid & 1.000 & 0.944 & 0.182 & 0.022 & 0.022\\
+Graph-augmented & 1.000 & 0.944 & 0.182 & 0.022 & 0.022\\
+Adaptive (proposed) & 1.000 & 1.000 & 0.000 & 0.000 & 0.000\\
+\hline
+\end{tabular}
+\par\vspace{2pt}
+{\scriptsize Leak is per returned result; duplicate is per within-query result pair. Stale@1 counts 4/11, 2/11, 2/11 and 0/11 queries.}
+\end{table}
+
+Hit@5 does not discriminate: all four systems find the relevant memory within the top five. A generator, however, consumes the ordered context rather than the set, and on rank-sensitive measures the pipelines separate. MRR rises from 0.833 (vanilla) through 0.944 (hybrid and graph) to 1.000 (adaptive), a relative gain of 5.9\% over the strongest baseline and 20.0\% over vanilla. Vanilla leads with superseded content in 36.4\% of queries, hybrid and graph in 18.2\%, and the adaptive pipeline in 0.0\%. Forgotten-content leakage and duplicate context fall to zero for the adaptive pipeline. Every baseline still returns explicitly unlearned content, which shows that removal is a retrieval-layer property and cannot be obtained by deleting a row.
+
+\begin{table}[htbp]
+\caption{MRR by question category (answerable questions only)}
+\label{tab:cat}
+\centering
+\begin{tabular}{lcccc}
+\hline
+Category (n) & Vanilla & Hybrid & Adaptive & $\Delta$\\
+\hline
+Factual (3) & 1.000 & 1.000 & 1.000 & 0.000\\
+Temporal (2) & 0.750 & 0.750 & 1.000 & +0.250\\
+Contradiction (2) & 0.500 & 1.000 & 1.000 & 0.000\\
+Multi-hop (1) & 1.000 & 1.000 & 1.000 & 0.000\\
+Duplicate (1) & 1.000 & 1.000 & 1.000 & 0.000\\
+\hline
+\end{tabular}
+\par\vspace{2pt}
+{\scriptsize Categories have 1--3 questions and are descriptive only. Removal and gap questions are not answerable and are excluded.}
+\end{table}
+
+Gains concentrate in temporal and contradictory questions. Contradiction is where vanilla is weakest: with two dated statements about one deadline, dense retrieval has no means of preferring the later one. Latency in the stored run was 29 ms for vanilla, 23 ms for hybrid, 76 ms for graph-augmented and 51 ms for adaptive. These figures are machine-dependent and were not re-measured here.
+
+\subsection{Multi-user suite}
+\begin{table}[htbp]
+\caption{Five personas, 30 queries}
+\label{tab:multi}
+\centering
+\begin{tabular}{lccccc}
+\hline
+Pipeline & Hit@5 & MRR & Stale@1 & Leak & Stale $p$\\
+\hline
+Vanilla dense & 1.000 & 0.880 & 0.333 & 0.062 & 0.0047\\
+Hybrid & 1.000 & 0.940 & 0.233 & 0.045 & 0.025\\
+Graph-augmented & 1.000 & 0.940 & 0.233 & 0.045 & 0.025\\
+Adaptive (proposed) & 1.000 & 0.960 & 0.067 & 0.000 & reference\\
+\hline
+\end{tabular}
+\par\vspace{2pt}
+{\scriptsize Stale $p$: paired Wilcoxon test against adaptive. Stale@1 counts 10/30, 7/30, 7/30 and 2/30 queries.}
+\end{table}
+
+Across personas, the adaptive pipeline reaches MRR 0.960 against 0.880 (vanilla) and 0.940 (hybrid). The persona-level bootstrap interval for the MRR gain over hybrid is $[0.00, 0.06]$, so this gain does not establish a ranking effect. The stale@1 reduction is larger. Against vanilla it falls from 33.3\% to 6.7\%, with persona-level interval $[-0.32, -0.15]$. Against hybrid it falls from 23.3\% to 6.7\%, with interval $[-0.28, -0.13]$. The adaptive pipeline leaked in 0 of 30 queries, against 4.5\%--6.2\% for the baselines.
+
+On the core corpus the same bootstrap for the stale@1 reduction against hybrid is $[-0.45, 0.00]$, which touches zero. The core corpus has 9 answerable questions, so the core stale-rate difference against hybrid is not established at the 95\% level. The claim of a persona-level reduction rests on the 30-query suite alone.
+
+\subsection{Component ablation}
+\begin{table}[htbp]
+\caption{Cumulative ablation: one mechanism added per row (core corpus)}
+\label{tab:ablation}
+\centering
+\begin{tabular}{lcccc}
+\hline
+Configuration & MRR & Stale@1 & Dup. & Leak\\
+\hline
+Hybrid (layer off) & 0.944 & 0.182 & 0.022 & 0.022\\
++ temporal & 1.000 & 0.091 & 0.022 & 0.022\\
++ contradiction & 1.000 & 0.091 & 0.022 & 0.043\\
++ consolidation & 1.000 & 0.091 & 0.000 & 0.046\\
++ forgetting & 1.000 & 0.000 & 0.000 & 0.000\\
++ importance (full) & 1.000 & 0.000 & 0.000 & 0.000\\
+\hline
+\end{tabular}
+\end{table}
+
+The ablation matches the predicted attribution for two of the three effects. Duplicate rate falls to zero when consolidation is added, and leakage falls to zero when forgetting is added. Temporal validity supplies the MRR gain and halves stale@1. Forgetting removes the remaining stale case, which is a forgotten and superseded memory that only exclusion can remove. Two results are negative. Contradiction damping leaves stale@1 unchanged on this corpus, and it raises the leak rate from 0.022 to 0.043. Importance weighting adds nothing measurable. Leak rate here is per returned result, and per-query traces are not reported, so we do not attribute the leakage change to specific queries.
+
+\subsection{Conflict detector}
+We annotated 21 synthetic development pairs (10 conflicting, 11 consistent) and 12 held-out pairs (6 and 6). On development pairs the stored run detects 10 of 10 conflicts with 0 false positives and 0 misses (precision 1.000, recall 1.000). On the held-out pairs it detects 6 of 6 with 1 false positive (precision 0.857, recall 1.000, F1 0.923). The rules were written against the development pairs, so only the held-out result is an out-of-sample estimate, and it rests on 12 pairs. The stored artefact does not record whether the NLI model loaded, so these figures describe the configuration as run and do not measure the NLI model.
+
+\subsection{Personal-memory cases}
+\begin{table}[htbp]
+\caption{Accuracy on 70 self-authored personal-memory questions}
+\label{tab:cases}
+\centering
+\begin{tabular}{lccc}
+\hline
+System & Dev (41) & Held out (29) & All (70)\\
+\hline
+Flat retrieval & 0.488 & 0.448 & 0.471\\
+Newest-wins supersession & 0.854 & 0.897 & 0.871\\
+Consolidation, no conflicts & 0.902 & 0.931 & 0.914\\
+Full policy & 1.000 & 1.000 & 1.000\\
+\hline
+\end{tabular}
+\end{table}
+
+Full minus newest-wins is $+0.129$ (95\% paired bootstrap $[0.057, 0.214]$; exact McNemar $p = 0.004$, 9 discordant questions in one direction and 0 in the other). Full minus flat is $+0.529$ ($[0.414, 0.643]$, $p < 0.001$). The newest-wins baseline fails on contradictions and hedged claims, where it replaces the earlier value instead of flagging the conflict or holding the claim as tentative. These questions and the policy share one author, and newest-wins is our own stand-in, not a published system. The comparison therefore shows that the policy behaves as designed on these cases, not that it is more accurate for real users. Answers were read from graph evidence with no language model.
+
+\subsection{LongMemEval retrieval}
+On 419 counted LongMemEval questions, retrieval only, with BM25 ranking, recall@5 at session granularity is 0.895 for flat retrieval and for the graph-augmented variants. At turn granularity it is 0.874 for both. The graph changed the top-5 ordering on 15 questions but left recall@5 unchanged. Session-level recall\_all@5 is 0.726 for flat retrieval and 0.723 for the full system. Answer accuracy was not measured, because no language model was available.
+
+\section{Discussion and Limitations}
+Hit@k saturates on this suite, so it cannot show whether a user is misinformed. Saturation of a convenient metric is not evidence of equivalence. Removing superseded memories would reach the same stale@1 while making historical queries impossible, so validity intervals close facts without erasing them and rank multipliers demote without removal. Forgetting is cross-cutting: deleting one surface leaves the others able to return the content.
+
+The limitations are material, and we state them explicitly.
+\begin{itemize}
+\item \textbf{Self-authored cases.} The 70 personal-memory questions and the 21 and 12 conflict pairs were written by the author of the policy. They measure whether the policy behaves as designed, not accuracy on real users.
+\item \textbf{No published system compared.} Zep, MemStrata, CogMem, MemoryLACE, TAPE and T-GRAG were not run. The newest-wins baseline is our stand-in.
+\item \textbf{Rule-based extraction in the head-to-head.} spaCy was not installed for the personal-memory comparison, so extraction used the rule path. Core results require spaCy.
+\item \textbf{NLI not run.} No result uses the NLI model, so the NLI contribution is implemented but not evaluated.
+\item \textbf{Small suites.} The core suite has 11 questions and 9 answerable ones. Held-out conflict pairs number 12. Category results rest on one to three questions each.
+\item \textbf{No language model.} The evaluation covers retrieval, not generated answers. Whether higher MRR and lower stale@1 yield fewer wrong answers is untested. The next experiment will fix model, prompt and context budget, and use two blinded raters with a stated disagreement rule.
+\item \textbf{Temporal simplifications.} Timestamps are UTC-normalised, without timezone or partial-interval reasoning.
+\end{itemize}
+
+\section{Conclusion}
+Personal knowledge stores violate the consistency assumptions of general retrieval benchmarks, and the resulting failures are invisible to recall-oriented metrics. We presented a personal-memory layer and a benchmark that exposes these failures. On our synthetic suites, Hit@5 saturates, MRR rises, and the rate of leading with superseded content falls, while removed content is no longer returned. These results are limited to self-authored, retrieval-level evaluation with TF-IDF, and they do not compare against published systems. Future work covers a blinded end-to-end generation study, recursive multi-hop contradiction reasoning, and evaluation on longitudinal corpora under appropriate privacy safeguards.
+
+\begin{thebibliography}{00}
+\bibitem{lewis2020rag} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \emph{Proc. NeurIPS}, vol. 33, 2020, pp. 9459--9474.
+\bibitem{gao2023survey} Y. Gao et al., ``Retrieval-augmented generation for large language models: A survey,'' arXiv:2312.10997, 2023.
+\bibitem{karpukhin2020dpr} V. Karpukhin et al., ``Dense passage retrieval for open-domain question answering,'' in \emph{Proc. EMNLP}, 2020, pp. 6769--6781.
+\bibitem{robertson2009bm25} S. Robertson and H. Zaragoza, ``The probabilistic relevance framework: BM25 and beyond,'' \emph{Found. Trends Inf. Retr.}, vol. 3, no. 4, pp. 333--389, 2009.
+\bibitem{bruch2024vector} N. Bruch, S. Nedelkoski, and S. Mandal, ``A deep dive into vector stores: Classifying the backbone of retrieval-augmented generation,'' in \emph{Proc. IEEE Int. Conf. Big Data}, 2024.
+\bibitem{edge2024graphrag} D. Edge et al., ``From local to global: A graph RAG approach to query-focused summarization,'' arXiv:2404.16130, 2024.
+\bibitem{peng2024graphrag} Z. Peng et al., ``Graph retrieval-augmented generation: A survey,'' arXiv:2408.08921, 2024.
+\bibitem{hogan2021kg} A. Hogan et al., ``Knowledge graphs,'' \emph{ACM Comput. Surv.}, vol. 54, no. 4, 2021.
+\bibitem{cai2023tkg} Z. Cai et al., ``Temporal knowledge graph completion: A survey,'' in \emph{Proc. IJCAI}, 2023.
+\bibitem{wang2024agents} L. Wang et al., ``A survey on large language model based autonomous agents,'' \emph{Front. Comput. Sci.}, vol. 18, no. 6, 2024.
+\bibitem{zhang2024memory} Z. Zhang et al., ``A survey on the memory mechanism of large language model based agents,'' arXiv:2404.13501, 2024.
+\bibitem{zheng2026lifelong} Q. Zheng et al., ``Lifelong learning of large language model based agents: A roadmap,'' \emph{IEEE Trans. Pattern Anal. Mach. Intell.}, 2026 (early access).
+\bibitem{bourtoule2021unlearning} L. Bourtoule et al., ``Machine unlearning,'' in \emph{Proc. IEEE Symp. Security and Privacy (S\&P)}, 2021, pp. 141--159.
+\bibitem{asai2024selfrag} A. Asai et al., ``Self-RAG: Learning to retrieve, generate and critique through self-reflection,'' in \emph{Proc. ICLR}, 2024.
+\bibitem{yan2024crag} S. Yan et al., ``Corrective retrieval augmented generation,'' arXiv:2401.15884, 2024.
+\bibitem{ko2024rerag} H. Ko, D. G\"{u}rkan, and A. Yarman Vural, ``ReRag: A new architecture for reducing the hallucination by retrieval-augmented generation,'' in \emph{Proc. UBMK}, 2024, pp. 961--965.
+\bibitem{reimers2019sbert} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \emph{Proc. EMNLP}, 2019, pp. 3982--3992.
+\bibitem{ji2025certainty} X. Ji et al., ``RAG certainty: Quantifying the certainty of context-based responses by LLMs,'' in \emph{Proc. IEEE ICASSP}, 2025.
+\end{thebibliography}
+
+\end{document}
